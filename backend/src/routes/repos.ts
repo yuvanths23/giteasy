@@ -3,7 +3,11 @@ import { z } from 'zod'
 import { validateBranchName } from '@shared/rules'
 import { providerFor } from '../providers/index.js'
 import { asyncHandler } from '../middleware/security.js'
+import type { BranchOverview, PullSummary } from '@shared/types'
 import { config } from '../config.js'
+import { mapLimit } from '../util.js'
+
+const MAX_OVERVIEW_BRANCHES = 80
 
 export const repoRouter = Router()
 
@@ -78,5 +82,53 @@ repoRouter.get(
   '/activity',
   asyncHandler(async (req, res) => {
     res.json({ activity: await providerFor(req).listActivity(req.auth!.user.login) })
+  }),
+)
+
+/**
+ * Every branch with its latest save (who and when) and its open review, newest
+ * first. Read live from the provider: one commit lookup per branch, capped.
+ */
+repoRouter.get(
+  '/repos/:owner/:repo/branches/overview',
+  asyncHandler(async (req, res) => {
+    const { owner, repo } = ownerRepoSchema.parse(req.params)
+    const provider = providerFor(req)
+    const [meta, branches, pulls] = await Promise.all([
+      provider.getRepo(owner, repo),
+      provider.listBranches(owner, repo),
+      provider.listPulls(owner, repo).catch(() => [] as PullSummary[]),
+    ])
+    const isProtected = (name: string) => config.protectedBranches.some((p) => p.toLowerCase() === name.toLowerCase())
+    const list = branches.slice(0, MAX_OVERVIEW_BRANCHES)
+    const rows: BranchOverview[] = await mapLimit(list, 8, async (b) => ({
+      name: b.name,
+      sha: b.sha,
+      protected: b.protected || isProtected(b.name),
+      isDefault: b.name === meta.defaultBranch,
+      lastCommit: await provider.getCommit(owner, repo, b.sha).catch(() => null),
+      pull: pulls.find((p) => p.head === b.name && p.state === 'open') ?? pulls.find((p) => p.head === b.name) ?? null,
+    }))
+    rows.sort((a, b) => (b.lastCommit?.date ?? '').localeCompare(a.lastCommit?.date ?? ''))
+    res.json({ repo: meta, branches: rows, truncated: branches.length > list.length })
+  }),
+)
+
+/** Commit history of one branch, newest first. */
+repoRouter.get(
+  '/repos/:owner/:repo/commits',
+  asyncHandler(async (req, res) => {
+    const { owner, repo } = ownerRepoSchema.parse(req.params)
+    const branch = branchField.parse(req.query.branch)
+    res.json({ commits: await providerFor(req).listCommits(owner, repo, branch) })
+  }),
+)
+
+/** Recent reviews (pull requests), open and closed. */
+repoRouter.get(
+  '/repos/:owner/:repo/pulls',
+  asyncHandler(async (req, res) => {
+    const { owner, repo } = ownerRepoSchema.parse(req.params)
+    res.json({ pulls: await providerFor(req).listPulls(owner, repo) })
   }),
 )

@@ -13,6 +13,7 @@ process.env.DEMO_MODE = 'true'
 process.env.SESSION_SECRET = 'test-secret-test-secret-test-secret-1234'
 process.env.GITHUB_CLIENT_ID = ''
 process.env.GITHUB_CLIENT_SECRET = ''
+process.env.ANTHROPIC_API_KEY = ''
 
 let server: Server
 let server2: Server
@@ -259,6 +260,37 @@ describe('workflow', () => {
     const { json } = await call('GET', '/activity')
     const actions = json.activity.map((a: { action: string }) => a.action)
     expect(actions).toEqual(expect.arrayContaining(['branch.create', 'commit.push', 'pr.open', 'pr.reviewers']))
+  })
+
+  it('lists every branch with its last save, newest first', async () => {
+    const { status, json } = await call('GET', `${REPO}/branches/overview`)
+    expect(status).toBe(200)
+    const names = json.branches.map((b: { name: string }) => b.name)
+    expect(names).toEqual(expect.arrayContaining(['release', 'main']))
+    const release = json.branches.find((b: { name: string }) => b.name === 'release')
+    expect(release.protected).toBe(true)
+    expect(release.lastCommit.authorName).toBeTruthy()
+    const dates = json.branches.map((b: { lastCommit: { date: string } | null }) => b.lastCommit?.date ?? '')
+    expect([...dates].sort().reverse()).toEqual(dates)
+  })
+
+  it('returns the commit history of a branch', async () => {
+    const { status, json } = await call('GET', `${REPO}/commits?branch=release`)
+    expect(status).toBe(200)
+    expect(json.commits.length).toBeGreaterThan(0)
+    expect(json.commits[0]).toHaveProperty('sha')
+    expect((await call('GET', `${REPO}/commits?branch=..%2Fbad`)).status).toBe(400)
+  })
+
+  it('lists reviews', async () => {
+    const { json } = await call('GET', `${REPO}/pulls`)
+    expect(json.pulls.some((p: { number: number }) => p.number === 14)).toBe(true)
+  })
+
+  it('keeps Sha smart answers off without an API key', async () => {
+    const res = await call('POST', '/sha/chat', { messages: [{ role: 'user', content: 'hello' }] })
+    expect(res.status).toBe(404)
+    expect(res.json.code).toBe('SHA_AI_OFF')
   })
 
   it('signs out', async () => {

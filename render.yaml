@@ -2,7 +2,7 @@
 # Render → New → Blueprint → pick this repository. Fill in the "sync: false" values when asked.
 services:
   - type: web
-    name: extension-flow
+    name: git-easy
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev && npm run build
@@ -25,3 +25,5 @@ services:
         sync: false
       - key: DEFAULT_BASE_BRANCH
         value: release
+      - key: ANTHROPIC_API_KEY # optional: enables Sha's smart answers
+        sync: false

@@ -16,6 +16,8 @@ export interface AppConfig {
   defaultBaseBranch: string
   protectedBranches: string[]
   limits: { maxFileBytes: number; maxCommitBytes: number; maxFilesPerCommit: number }
+  /** Sha can use an AI model for questions outside its built-in guide */
+  shaAi: boolean
 }
 
 export interface Repo {
@@ -143,6 +145,16 @@ export interface FeatureSummary {
   pull: PullSummary | null
   /** last commit or pull request is by the signed-in user */
   mine: boolean
+}
+
+/** Any branch with its latest save, for the branches & history page. */
+export interface BranchOverview {
+  name: string
+  sha: string
+  protected: boolean
+  isDefault: boolean
+  lastCommit: CommitSummary | null
+  pull: PullSummary | null
 }
 
 /** Live state of one feature branch (the "workspace"). */

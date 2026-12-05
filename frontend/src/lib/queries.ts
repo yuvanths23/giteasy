@@ -3,6 +3,7 @@ import type {
   ActivityEntry,
   AppConfig,
   Branch,
+  BranchOverview,
   CommitSummary,
   Comparison,
   FeatureInfo,
@@ -10,6 +11,7 @@ import type {
   FileContent,
   Person,
   PullRequest,
+  PullSummary,
   Repo,
   RepoTree,
   User,
@@ -47,6 +49,9 @@ export const qk = {
   features: (owner: string, repo: string) => ['features', owner, repo] as const,
   feature: (owner: string, repo: string, branch: string) => ['feature', owner, repo, branch] as const,
   activity: ['activity'] as const,
+  branchOverview: (owner: string, repo: string) => ['branch-overview', owner, repo] as const,
+  commits: (owner: string, repo: string, branch: string) => ['commits', owner, repo, branch] as const,
+  pulls: (owner: string, repo: string) => ['pulls', owner, repo] as const,
 }
 
 export const useConfig = () =>
@@ -146,3 +151,25 @@ export function useLogout() {
     },
   })
 }
+
+export const useBranchOverview = (owner: string, repo: string) =>
+  useQuery({
+    queryKey: qk.branchOverview(owner, repo),
+    queryFn: () => api<{ repo: Repo; branches: BranchOverview[]; truncated: boolean }>(`${repoApi(owner, repo)}/branches/overview`),
+    staleTime: 30_000,
+  })
+
+export const useCommits = (owner: string, repo: string, branch: string) =>
+  useQuery({
+    queryKey: qk.commits(owner, repo, branch),
+    queryFn: () =>
+      api<{ commits: CommitSummary[] }>(`${repoApi(owner, repo)}/commits?branch=${encodeURIComponent(branch)}`).then((r) => r.commits),
+    enabled: Boolean(branch),
+  })
+
+export const usePulls = (owner: string, repo: string) =>
+  useQuery({
+    queryKey: qk.pulls(owner, repo),
+    queryFn: () => api<{ pulls: PullSummary[] }>(`${repoApi(owner, repo)}/pulls`).then((r) => r.pulls),
+    staleTime: 30_000,
+  })

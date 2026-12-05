@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // The default 'forks' pool fails to start workers on some Windows setups; threads work everywhere.
+    pool: 'threads',
   },
 })

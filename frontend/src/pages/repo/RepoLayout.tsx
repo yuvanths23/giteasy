@@ -1,0 +1,167 @@
+import { NavLink, Outlet, useLocation, useParams, Link } from 'react-router-dom'
+import { ArrowLeftRight, GitBranch, GitPullRequest, LayoutDashboard, Lock, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
+import { useBranches, useConfig, useFeatures, usePulls } from '@/lib/queries'
+import { featureStatus } from '@/lib/status'
+import { cn } from '@/lib/utils'
+import { useSha } from '@/sha/ShaProvider'
+import { ShaAvatar } from '@/sha/ShaAvatar'
+import { featureHref, humanizeBranch } from '../HomePage'
+
+interface Item {
+  to: string
+  label: string
+  icon: LucideIcon
+  end?: boolean
+  badge?: number
+}
+
+function SideLink({ to, label, icon: Icon, end, badge, active }: Item & { active?: boolean }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className={({ isActive }) =>
+        cn(
+          'group flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors',
+          active || isActive ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:bg-surface-2 hover:text-fg',
+        )
+      }
+    >
+      <Icon className="h-[18px] w-[18px] shrink-0" />
+      <span className="flex-1 truncate">{label}</span>
+      {badge ? <span className="rounded-full bg-added/15 px-1.5 text-[11px] font-semibold text-added">{badge}</span> : null}
+    </NavLink>
+  )
+}
+
+/**
+ * Inside a repository: a project-management style workspace with a left menu
+ * (overview, new feature, upload, branches & history, reviews, my features).
+ */
+export function RepoLayout() {
+  const { owner = '', repo = '' } = useParams()
+  const location = useLocation()
+  const config = useConfig()
+  const branches = useBranches(owner, repo)
+  const features = useFeatures(owner, repo)
+  const pulls = usePulls(owner, repo)
+  const sha = useSha()
+  const base = `/repo/${owner}/${repo}`
+  const prefix = config.data?.branchPrefix ?? 'feature-'
+  const openReviews = pulls.data?.filter((p) => p.state === 'open').length ?? 0
+  const mine = (features.data ?? []).filter((f) => f.mine && featureStatus(f.pull).stage !== 'done').slice(0, 6)
+  const inFeature = location.pathname.startsWith(`${base}/feature/`)
+  const currentBranch = inFeature ? decodeURIComponent(location.pathname.slice(`${base}/feature/`.length)) : null
+  const meta = branches.data?.repo
+
+  const main: Item[] = [
+    { to: base, label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: `${base}/new`, label: 'Start a new feature', icon: Plus },
+    { to: `${base}/upload`, label: 'Upload to a branch', icon: UploadCloud },
+  ]
+  const track: Item[] = [
+    { to: `${base}/branches`, label: 'Branches & history', icon: GitBranch },
+    { to: `${base}/reviews`, label: 'Reviews', icon: GitPullRequest, badge: openReviews },
+  ]
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      {/* Left pane */}
+      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/50 md:flex">
+        <div className="border-b border-border p-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#9b5cf6] text-base font-semibold uppercase text-white">
+              {repo.slice(0, 1)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-xs text-muted">{owner}</p>
+              <p className="flex items-center gap-1 truncate font-semibold">
+                {repo}
+                {meta?.private && <Lock className="h-3 w-3 text-subtle" />}
+              </p>
+            </div>
+          </div>
+          <Link to="/" className="mt-3 flex items-center gap-1.5 text-xs text-muted hover:text-accent">
+            <ArrowLeftRight className="h-3.5 w-3.5" /> Switch repository
+          </Link>
+        </div>
+
+        <nav className="space-y-5 p-3">
+          <div className="space-y-0.5">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">Work</p>
+            {main.map((i) => (
+              <SideLink key={i.to} {...i} />
+            ))}
+          </div>
+          <div className="space-y-0.5">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">Track</p>
+            {track.map((i) => (
+              <SideLink key={i.to} {...i} />
+            ))}
+          </div>
+          <div className="space-y-0.5">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">My features</p>
+            {features.isLoading ? (
+              <p className="px-3 py-1 text-xs text-subtle">Loading…</p>
+            ) : mine.length === 0 ? (
+              <p className="px-3 py-1 text-xs text-subtle">None open yet.</p>
+            ) : (
+              mine.map((f) => {
+                const st = featureStatus(f.pull)
+                const on = currentBranch === f.branch
+                return (
+                  <Link
+                    key={f.branch}
+                    to={featureHref(owner, repo, f.branch)}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] transition-colors',
+                      on ? 'bg-surface-2 font-medium text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg',
+                    )}
+                    title={`${f.branch} · ${st.label}`}
+                  >
+                    <span className={cn('h-2 w-2 shrink-0 rounded-full', st.dot)} />
+                    <span className="truncate">{humanizeBranch(f.branch, prefix)}</span>
+                  </Link>
+                )
+              })
+            )}
+          </div>
+        </nav>
+
+        <div className="mt-auto p-3">
+          <button
+            onClick={() => sha.setOpen(true)}
+            className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-left shadow-card transition hover:border-accent/50"
+          >
+            <ShaAvatar size={36} />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold">Ask Sha</span>
+              <span className="block truncate text-xs text-muted">Stuck? I’ll guide you.</span>
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile menu */}
+      <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-surface/60 px-3 py-2 md:hidden">
+        {[...main, ...track].map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              cn('flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px]', isActive ? 'bg-accent-soft font-medium text-accent' : 'text-muted')
+            }
+          >
+            <Icon className="h-3.5 w-3.5" />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
+        <Outlet />
+      </div>
+    </div>
+  )
+}

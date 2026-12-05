@@ -39,6 +39,7 @@ export default {
         'fade-in': { from: { opacity: 0 }, to: { opacity: 1 } },
         'slide-up': { from: { opacity: 0, transform: 'translateY(6px)' }, to: { opacity: 1, transform: 'none' } },
         'scale-in': { from: { opacity: 0, transform: 'scale(.97)' }, to: { opacity: 1, transform: 'none' } },
+        'sha-blink': { '0%, 92%, 100%': { transform: 'scaleY(1)' }, '96%': { transform: 'scaleY(0.1)' } },
         wave: { '0%, 60%, 100%': { transform: 'rotate(0)' }, '15%, 45%': { transform: 'rotate(14deg)' }, '30%': { transform: 'rotate(-8deg)' } },
       },
       animation: {

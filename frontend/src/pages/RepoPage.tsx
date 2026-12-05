@@ -1,32 +1,47 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ExternalLink, GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft, Plus } from 'lucide-react'
+import { ArrowRight, ExternalLink, GitBranch, Plus, UploadCloud } from 'lucide-react'
 import type { FeatureSummary } from '@shared/types'
-import { Avatar, Button, Callout, EmptyState, Segmented, Skeleton, Term } from '@/components/ui'
+import { Avatar, Callout, Segmented, Skeleton, Term } from '@/components/ui'
 import { folderStyle } from '@/lib/folderStyle'
 import { GLOSSARY } from '@/lib/glossary'
-import { useBranches, useConfig, useFeatures, useMe, useRepoTree } from '@/lib/queries'
+import { useBranchOverview, useBranches, useConfig, useFeatures, useMe, useRepoTree } from '@/lib/queries'
+import { featureStatus, firstLine, type FeatureStage } from '@/lib/status'
 import { useStructure } from '@/lib/useStructure'
 import { cn, timeAgo } from '@/lib/utils'
 import { featureHref, humanizeBranch } from './HomePage'
 
-function Status({ f }: { f: FeatureSummary }) {
-  const p = f.pull
-  const m = !p
-    ? { icon: null, label: 'In progress', cls: 'text-muted' }
-    : p.merged
-      ? { icon: GitMerge, label: 'Merged', cls: 'text-[#8250df]' }
-      : p.state === 'closed'
-        ? { icon: GitPullRequestClosed, label: 'Closed', cls: 'text-deleted' }
-        : p.draft
-          ? { icon: GitPullRequestDraft, label: 'Draft review', cls: 'text-muted' }
-          : { icon: GitPullRequest, label: 'In review', cls: 'text-added' }
+const COLUMNS: { stage: FeatureStage; title: string; hint: string; bar: string }[] = [
+  { stage: 'progress', title: 'In progress', hint: 'Being built', bar: 'bg-accent' },
+  { stage: 'review', title: 'In review', hint: 'Waiting for a teammate', bar: 'bg-added' },
+  { stage: 'done', title: 'Done', hint: 'Merged or closed', bar: 'bg-[#8250df]' },
+]
+
+function FeatureCard({ f, owner, repo, prefix, me }: { f: FeatureSummary; owner: string; repo: string; prefix: string; me?: string }) {
+  const st = featureStatus(f.pull)
+  const who = f.lastCommit ? (f.lastCommit.authorLogin === me ? 'You' : (f.lastCommit.authorLogin ?? f.lastCommit.authorName)) : null
   return (
-    <span className={cn('inline-flex items-center gap-1 text-xs font-medium', m.cls)}>
-      {m.icon && <m.icon className="h-3.5 w-3.5" />}
-      {m.label}
-      {p && <span className="font-normal text-subtle">#{p.number}</span>}
-    </span>
+    <Link
+      to={featureHref(owner, repo, f.branch, f.pull ? { base: f.pull.base } : undefined)}
+      className="group block rounded-xl border border-border bg-surface p-3.5 shadow-card transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-pop"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-semibold leading-snug">{humanizeBranch(f.branch, prefix)}</p>
+        {f.pull && <span className={cn('shrink-0 text-[11px] font-medium', st.cls)}>#{f.pull.number}</span>}
+      </div>
+      <code className="mono mt-0.5 block truncate text-[11px] text-subtle">{f.branch}</code>
+      {f.lastCommit && (
+        <>
+          <p className="mt-2.5 line-clamp-2 text-[13px] text-muted">{firstLine(f.lastCommit.message)}</p>
+          <p className="mt-2.5 flex items-center gap-1.5 text-xs text-subtle">
+            <Avatar src={f.lastCommit.authorAvatar} name={who ?? '?'} size={18} />
+            <span className="truncate">
+              {who} · {timeAgo(f.lastCommit.date)}
+            </span>
+          </p>
+        </>
+      )}
+    </Link>
   )
 }
 
@@ -36,6 +51,7 @@ export function RepoPage() {
   const config = useConfig()
   const branches = useBranches(owner, repo)
   const features = useFeatures(owner, repo)
+  const overview = useBranchOverview(owner, repo)
   const [who, setWho] = useState<'mine' | 'all'>('mine')
 
   const meta = branches.data?.repo
@@ -44,133 +60,179 @@ export function RepoPage() {
   const baseRef = branches.data ? (names.has(preferred) ? preferred : meta?.defaultBranch) : undefined
   const baseTree = useRepoTree(owner, repo, baseRef)
   const { structure, source } = useStructure(owner, repo, baseTree.data)
+  const prefix = config.data?.branchPrefix ?? 'feature-'
+  const login = me.data?.user.login
 
   const list = useMemo(() => (features.data ?? []).filter((f) => who === 'all' || f.mine), [features.data, who])
   const mineCount = features.data?.filter((f) => f.mine).length ?? 0
-  const prefix = config.data?.branchPrefix ?? 'feature-'
+  const columns = COLUMNS.map((c) => ({ ...c, items: list.filter((f) => featureStatus(f.pull).stage === c.stage) }))
+  const recent = (overview.data?.branches ?? []).filter((b) => b.lastCommit).slice(0, 5)
 
-  return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6">
-      <Link to="/" className="mt-8 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
-        <ArrowLeft className="h-4 w-4" /> Repositories
-      </Link>
-
-      {branches.isError ? (
-        <Callout tone="deleted" className="mt-6" title="Could not open this repository">
+  if (branches.isError) {
+    return (
+      <div className="p-6">
+        <Callout tone="deleted" title="Could not open this repository">
           {(branches.error as Error).message}
         </Callout>
-      ) : (
-        <>
-          {/* Hero */}
-          <section className="py-10 text-center">
-            <p className="text-sm text-muted">{owner}</p>
-            <h1 className="mt-1 text-4xl font-semibold tracking-tight">{repo}</h1>
-            {meta?.description && <p className="mx-auto mt-2 max-w-xl text-[15px] text-muted">{meta.description}</p>}
+      </div>
+    )
+  }
 
-            <div className="mt-7 flex flex-wrap justify-center gap-2">
-              <Link to={`/repo/${owner}/${repo}/new`}>
-                <Button variant="primary" size="lg" className="h-12 px-6 text-base shadow-pop" icon={<Plus className="h-5 w-5" />}>
-                  Start a new feature
-                </Button>
-              </Link>
-              {meta && meta.htmlUrl !== '#' && (
-                <a href={meta.htmlUrl} target="_blank" rel="noreferrer">
-                  <Button variant="ghost" size="lg" className="h-12" icon={<ExternalLink className="h-4 w-4" />}>
-                    Open on GitHub
-                  </Button>
-                </a>
-              )}
-            </div>
-
-            {/* Structure, in one line */}
-            <div className="mt-6 flex min-h-[28px] flex-wrap items-center justify-center gap-1.5 text-xs text-muted">
-              {baseTree.isLoading || !baseRef ? (
-                <Skeleton className="h-6 w-64" />
-              ) : structure ? (
-                <>
-                  <Term tip={GLOSSARY.structure}>Every project has</Term>
-                  {structure.folders.map((f, i) => {
-                    const st = folderStyle(f, i)
-                    return (
-                      <span key={f.id} className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium', st.tile)}>
-                        <st.icon className="h-3 w-3" /> {f.label}
-                      </span>
-                    )
-                  })}
-                  {source === 'local' && <span className="text-subtle">(this browser)</span>}
-                </>
-              ) : (
-                <span>
-                  No <Term tip={GLOSSARY.structure}>folder structure</Term> yet. You’ll choose one when you start a feature.
-                </span>
-              )}
-            </div>
-          </section>
-
-          {/* Features */}
-          <section>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-subtle">
-                <Term tip={GLOSSARY.feature}>Features</Term>
-              </h2>
-              <Segmented
-                value={who}
-                onChange={setWho}
-                options={[
-                  { value: 'mine', label: `Mine${features.data ? ` · ${mineCount}` : ''}` },
-                  { value: 'all', label: `Everyone${features.data ? ` · ${features.data.length}` : ''}` },
-                ]}
-              />
-            </div>
-
-            {features.isLoading ? (
-              <div className="space-y-2">
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="h-16 rounded-xl" />
-                ))}
-              </div>
-            ) : features.isError ? (
-              <EmptyState title="Could not load features" description={(features.error as Error).message} />
-            ) : list.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border-strong px-6 py-12 text-center">
-                <p className="font-medium">{who === 'mine' ? 'You have no features here yet' : 'No features yet'}</p>
-                <p className="mt-1 text-sm text-muted">
-                  Start one and you’ll get your own <code className="mono">{prefix}…</code> branch to work in, for as many days as you need.
-                </p>
-              </div>
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-8">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-semibold tracking-tight">{repo}</h1>
+          {meta?.description && <p className="mt-1 text-[15px] text-muted">{meta.description}</p>}
+          <div className="mt-3 flex min-h-[24px] flex-wrap items-center gap-1.5 text-xs text-muted">
+            {baseTree.isLoading || !baseRef ? (
+              <Skeleton className="h-6 w-64" />
+            ) : structure ? (
+              <>
+                <Term tip={GLOSSARY.structure}>Every project has</Term>
+                {structure.folders.map((f, i) => {
+                  const st = folderStyle(f, i)
+                  return (
+                    <span key={f.id} className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium', st.tile)}>
+                      <st.icon className="h-3 w-3" /> {f.label}
+                    </span>
+                  )
+                })}
+                {source === 'local' && <span className="text-subtle">(this browser)</span>}
+              </>
             ) : (
-              <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
-                {list.map((f) => (
-                  <li key={f.branch}>
-                    <Link to={featureHref(owner, repo, f.branch)} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-accent-soft/40">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                          <p className="truncate font-semibold">{humanizeBranch(f.branch, prefix)}</p>
-                          <Status f={f} />
-                        </div>
-                        <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted">
-                          <code className="mono truncate text-[11.5px]">{f.branch}</code>
-                          {f.lastCommit && (
-                            <>
-                              <span className="text-subtle">·</span>
-                              <Avatar src={f.lastCommit.authorAvatar} name={f.lastCommit.authorLogin ?? f.lastCommit.authorName} size={16} />
-                              <span className="shrink-0">
-                                {f.lastCommit.authorLogin === me.data?.user.login ? 'You' : (f.lastCommit.authorLogin ?? f.lastCommit.authorName)},{' '}
-                                {timeAgo(f.lastCommit.date)}
-                              </span>
-                            </>
-                          )}
-                        </p>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-subtle transition group-hover:translate-x-1 group-hover:text-accent" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <span>
+                No <Term tip={GLOSSARY.structure}>folder structure</Term> yet. You’ll choose one when you start a feature.
+              </span>
             )}
-          </section>
-        </>
-      )}
+          </div>
+        </div>
+        {meta && meta.htmlUrl !== '#' && (
+          <a href={meta.htmlUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm text-muted hover:text-accent">
+            <ExternalLink className="h-4 w-4" /> Open on GitHub
+          </a>
+        )}
+      </div>
+
+      {/* What do you want to do? */}
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold">What would you like to do?</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Link
+            to={`/repo/${owner}/${repo}/new`}
+            className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-accent to-[#7c4dff] p-5 text-white shadow-pop transition hover:-translate-y-0.5"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20">
+              <Plus className="h-5 w-5" />
+            </span>
+            <p className="mt-4 text-lg font-semibold">Start a new feature</p>
+            <p className="mt-1 text-sm text-white/80">Something new? You get a fresh branch of your own to work in.</p>
+            <ArrowRight className="absolute right-5 top-5 h-5 w-5 opacity-70 transition group-hover:translate-x-1" />
+          </Link>
+          <Link
+            to={`/repo/${owner}/${repo}/upload`}
+            className="group relative rounded-2xl border border-border bg-surface p-5 shadow-card transition hover:-translate-y-0.5 hover:border-accent/50"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <UploadCloud className="h-5 w-5" />
+            </span>
+            <p className="mt-4 text-lg font-semibold">Upload to an existing branch</p>
+            <p className="mt-1 text-sm text-muted">Continuing earlier work or fixing review comments? Add to the same branch.</p>
+            <ArrowRight className="absolute right-5 top-5 h-5 w-5 text-subtle transition group-hover:translate-x-1 group-hover:text-accent" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Board */}
+      <section className="mt-10">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">
+            <Term tip={GLOSSARY.feature}>Feature</Term> board
+          </h2>
+          <Segmented
+            value={who}
+            onChange={setWho}
+            options={[
+              { value: 'mine', label: `Mine${features.data ? ` · ${mineCount}` : ''}` },
+              { value: 'all', label: `Everyone${features.data ? ` · ${features.data.length}` : ''}` },
+            ]}
+          />
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {columns.map((c) => (
+            <div key={c.stage} className="flex min-h-[180px] flex-col rounded-2xl bg-surface-2/60 p-3">
+              <div className="mb-3 flex items-center gap-2 px-1">
+                <span className={cn('h-2.5 w-2.5 rounded-full', c.bar)} />
+                <p className="text-sm font-semibold">{c.title}</p>
+                <span className="rounded-full bg-surface px-2 text-xs text-muted">{features.data ? c.items.length : '…'}</span>
+                <span className="ml-auto hidden text-[11px] text-subtle lg:block">{c.hint}</span>
+              </div>
+              <div className="space-y-2.5">
+                {features.isLoading ? (
+                  <Skeleton className="h-24 rounded-xl" />
+                ) : c.items.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-border-strong px-3 py-6 text-center text-xs text-subtle">
+                    {c.stage === 'progress' ? (
+                      <>
+                        Nothing here.{' '}
+                        <Link to={`/repo/${owner}/${repo}/new`} className="text-accent hover:underline">
+                          Start a feature
+                        </Link>
+                      </>
+                    ) : (
+                      'Nothing here yet'
+                    )}
+                  </p>
+                ) : (
+                  c.items
+                    .slice(0, c.stage === 'done' ? 5 : 20)
+                    .map((f) => <FeatureCard key={f.branch} f={f} owner={owner} repo={repo} prefix={prefix} me={login} />)
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Latest saves */}
+      <section className="mt-10">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Latest saves</h2>
+          <Link to={`/repo/${owner}/${repo}/branches`} className="flex items-center gap-1 text-sm text-accent hover:underline">
+            All branches & history <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        {overview.isLoading ? (
+          <Skeleton className="h-40 rounded-2xl" />
+        ) : recent.length === 0 ? (
+          <p className="text-sm text-muted">No saves yet.</p>
+        ) : (
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
+            {recent.map((b) => (
+              <li key={b.name}>
+                <Link
+                  to={`/repo/${owner}/${repo}/branches/${encodeURIComponent(b.name)}`}
+                  className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2/60"
+                >
+                  <Avatar src={b.lastCommit!.authorAvatar} name={b.lastCommit!.authorLogin ?? b.lastCommit!.authorName} size={30} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm">
+                      <span className="font-medium">{b.lastCommit!.authorLogin === login ? 'You' : (b.lastCommit!.authorLogin ?? b.lastCommit!.authorName)}</span>
+                      <span className="text-muted"> saved “{firstLine(b.lastCommit!.message)}”</span>
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-subtle">
+                      <GitBranch className="h-3 w-3" />
+                      <code className="mono truncate">{b.name}</code>
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs text-subtle">{timeAgo(b.lastCommit!.date)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

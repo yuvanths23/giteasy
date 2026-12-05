@@ -19,7 +19,7 @@ export function Logo({ className }: { className?: string }) {
         </svg>
       </span>
       <span className="text-[15px] font-semibold tracking-tight">
-        Extension<span className="text-accent"> Flow</span>
+        Git<span className="text-accent">-easy</span>
       </span>
     </span>
   )

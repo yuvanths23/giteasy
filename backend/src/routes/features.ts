@@ -18,6 +18,7 @@ import { config } from '../config.js'
 import { asyncHandler } from '../middleware/security.js'
 import { type GitProvider, providerFor, ProviderError } from '../providers/index.js'
 import type { FileChange } from '../providers/types.js'
+import { mapLimit } from '../util.js'
 import { branchField, ownerRepoSchema } from './repos.js'
 
 /**
@@ -39,20 +40,6 @@ function assertWritable(branch: string) {
   if (isProtectedBranch(branch, config.protectedBranches)) {
     throw new ProviderError(403, `"${branch}" is protected. Changes reach it through a pull request.`, 'PROTECTED')
   }
-}
-
-/** Run async work over items with bounded concurrency. */
-async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length)
-  let i = 0
-  const worker = async () => {
-    while (i < items.length) {
-      const idx = i++
-      out[idx] = await fn(items[idx])
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
-  return out
 }
 
 /**

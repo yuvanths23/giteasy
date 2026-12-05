@@ -9,6 +9,12 @@ import { NewFeaturePage } from './pages/NewFeaturePage'
 import { FeaturePage } from './pages/workspace/WorkspacePage'
 import { ActivityPage } from './pages/ActivityPage'
 import { GuidePage } from './pages/GuidePage'
+import { RepoLayout } from './pages/repo/RepoLayout'
+import { UploadPickerPage } from './pages/repo/UploadPickerPage'
+import { BranchesPage } from './pages/repo/BranchesPage'
+import { BranchHistoryPage } from './pages/repo/BranchHistoryPage'
+import { ReviewsPage } from './pages/repo/ReviewsPage'
+import { ShaProvider } from './sha/ShaProvider'
 
 function RequireAuth() {
   const me = useMe()
@@ -30,17 +36,25 @@ function RequireAuth() {
 
 export function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route element={<RequireAuth />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/repo/:owner/:repo" element={<RepoPage />} />
-        <Route path="/repo/:owner/:repo/new" element={<NewFeaturePage />} />
-        <Route path="/repo/:owner/:repo/feature/:branch" element={<FeaturePage />} />
-        <Route path="/activity" element={<ActivityPage />} />
-        <Route path="/guide" element={<GuidePage />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <ShaProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/repo/:owner/:repo" element={<RepoLayout />}>
+            <Route index element={<RepoPage />} />
+            <Route path="new" element={<NewFeaturePage />} />
+            <Route path="upload" element={<UploadPickerPage />} />
+            <Route path="branches" element={<BranchesPage />} />
+            <Route path="branches/:branch" element={<BranchHistoryPage />} />
+            <Route path="reviews" element={<ReviewsPage />} />
+            <Route path="feature/:branch" element={<FeaturePage />} />
+          </Route>
+          <Route path="/activity" element={<ActivityPage />} />
+          <Route path="/guide" element={<GuidePage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </ShaProvider>
   )
 }

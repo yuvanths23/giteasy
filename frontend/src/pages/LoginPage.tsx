@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, CheckCircle2, CloudUpload, FileSearch, FolderTree, Send, Sparkles } from 'lucide-react'
+import { AlertCircle, CheckCircle2, CloudUpload, FileSearch, FolderTree, MessageCircleHeart, Send, Sparkles } from 'lucide-react'
 import { Logo } from '@/components/AppShell'
 import { Button, Callout, Spinner } from '@/components/ui'
 import { api } from '@/lib/api'
@@ -29,6 +29,7 @@ const features = [
   { icon: FileSearch, title: 'Check before you save', text: 'See exactly what is new, updated or removed, line by line.' },
   { icon: CloudUpload, title: 'Save to GitHub in one click', text: 'No commands to type and nothing to install.' },
   { icon: Send, title: 'Ask teammates to review', text: 'Pick reviewers from the repository’s collaborators and follow the review status.' },
+  { icon: MessageCircleHeart, title: 'Sha guides you all the way', text: 'Stuck or unsure? Ask Sha, the built-in guide, in your own words.' },
 ]
 
 export function LoginPage() {

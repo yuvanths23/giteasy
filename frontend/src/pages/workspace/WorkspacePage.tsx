@@ -553,7 +553,7 @@ export function FeaturePage() {
       {/* Ready-to-save bar */}
       {tab === 'upload' && changeCount > 0 && (
         <div className="sticky bottom-0 z-20 border-t border-border bg-surface/90 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-6xl items-center gap-3 py-3 pl-4 pr-24 sm:pl-6">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-modified-soft text-modified">
               <CloudUpload className="h-[18px] w-[18px]" />
             </span>
