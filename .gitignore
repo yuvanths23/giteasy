@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE / OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Internal design documents (kept local)
+*.pdf

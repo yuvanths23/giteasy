@@ -1,0 +1,27 @@
+# Render Blueprint: one Node web service that serves both the API and the built frontend.
+# Render → New → Blueprint → pick this repository. Fill in the "sync: false" values when asked.
+services:
+  - type: web
+    name: extension-flow
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL # e.g. https://flow.your-domain.com (no trailing slash)
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: DEFAULT_BASE_BRANCH
+        value: release

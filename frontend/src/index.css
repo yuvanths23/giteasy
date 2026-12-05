@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: 246 246 251;
+    --surface: 255 255 255;
+    --surface-2: 242 242 248;
+    --border: 229 229 238;
+    --border-strong: 208 212 221;
+    --fg: 17 20 28;
+    --muted: 92 99 115;
+    --subtle: 140 147 162;
+    --accent: 91 76 240;
+    --accent-fg: 255 255 255;
+    --accent-soft: 239 237 255;
+    --added: 22 133 74;
+    --added-soft: 230 246 236;
+    --modified: 180 110 0;
+    --modified-soft: 253 243 222;
+    --deleted: 207 34 46;
+    --deleted-soft: 253 235 236;
+    --warn: 178 98 0;
+    --warn-soft: 255 244 224;
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg: 13 15 20;
+    --surface: 21 24 31;
+    --surface-2: 28 32 41;
+    --border: 40 45 57;
+    --border-strong: 58 64 79;
+    --fg: 232 235 241;
+    --muted: 160 167 182;
+    --subtle: 112 119 135;
+    --accent: 152 141 255;
+    --accent-fg: 14 16 24;
+    --accent-soft: 34 36 66;
+    --added: 74 200 120;
+    --added-soft: 20 46 32;
+    --modified: 235 175 70;
+    --modified-soft: 52 40 18;
+    --deleted: 248 104 110;
+    --deleted-soft: 58 24 28;
+    --warn: 240 170 70;
+    --warn-soft: 54 40 16;
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    background-image: radial-gradient(1200px 500px at 85% -10%, rgb(var(--accent) / 0.07), transparent 60%),
+      radial-gradient(900px 400px at -10% 110%, rgb(var(--added) / 0.05), transparent 60%);
+    background-attachment: fixed;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.25);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--border-strong)) transparent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-border bg-surface shadow-card;
+  }
+  .card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-pop;
+  }
+  .input {
+    @apply h-9 w-full rounded-xl border border-border bg-surface px-3 text-sm text-fg placeholder:text-subtle
+      transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-60;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium text-muted;
+  }
+  .mono {
+    @apply font-mono text-[0.8125rem];
+  }
+}
