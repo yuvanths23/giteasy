@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/giteasy-dark.jpeg" />
+    <img src="img/giteasy-light.jpeg" alt="Git-easy" width="420" />
+  </picture>
+</p>
+
 # Git-easy: GitHub without the Git commands
 
 A simple, guided web app for your team's extension Git workflow:

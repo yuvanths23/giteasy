@@ -68,7 +68,7 @@ export function LoginPage() {
               'radial-gradient(circle at 20% 10%, rgb(var(--accent) / 0.12), transparent 40%), radial-gradient(circle at 90% 80%, rgb(var(--added) / 0.08), transparent 40%)',
           }}
         />
-        <Logo className="relative" />
+        <Logo className="relative" size="lg" />
         <div className="relative max-w-lg">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">
             Ship your extension,

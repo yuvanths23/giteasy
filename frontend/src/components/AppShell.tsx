@@ -7,20 +7,13 @@ import { useTheme, type ThemePref } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { Avatar, Badge } from './ui'
 
-export function Logo({ className }: { className?: string }) {
+/** The Git-easy logo: the dark-text version on light themes, the light-text version on dark ones. */
+export function Logo({ className, size = 'md' }: { className?: string; size?: 'md' | 'lg' }) {
+  const h = size === 'lg' ? 'h-10' : 'h-7'
   return (
-    <span className={cn('flex items-center gap-2.5', className)}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#9b5cf6] text-white shadow-sm">
-        <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-          <circle cx="10" cy="9" r="2.6" />
-          <circle cx="10" cy="23" r="2.6" />
-          <circle cx="22" cy="12" r="2.6" />
-          <path d="M10 11.6v8.8M22 14.6c0 4-4 5-9.6 6.4" />
-        </svg>
-      </span>
-      <span className="text-[15px] font-semibold tracking-tight">
-        Git<span className="text-accent">-easy</span>
-      </span>
+    <span className={cn('flex items-center', className)}>
+      <img src="/brand/logo-light.png" alt="Git-easy" className={cn(h, 'w-auto dark:hidden')} />
+      <img src="/brand/logo-dark.png" alt="Git-easy" className={cn(h, 'hidden w-auto dark:block')} />
     </span>
   )
 }
