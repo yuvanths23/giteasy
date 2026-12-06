@@ -8,7 +8,6 @@ import { errorHandler, requireAuth, requireCsrfHeader } from './middleware/secur
 import { authRouter } from './routes/auth.js'
 import { repoRouter } from './routes/repos.js'
 import { featureRouter } from './routes/features.js'
-import { shaRouter } from './routes/sha.js'
 import { sessionMiddleware } from './services/session.js'
 
 export function createApp() {
@@ -47,7 +46,6 @@ export function createApp() {
   authed.use(requireAuth)
   authed.use(repoRouter)
   authed.use(featureRouter)
-  authed.use(shaRouter)
   api.use(authed)
   api.use((_req, res) => res.status(404).json({ error: 'Not found.', code: 'NOT_FOUND' }))
   api.use(errorHandler)

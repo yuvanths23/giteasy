@@ -13,7 +13,6 @@ process.env.DEMO_MODE = 'true'
 process.env.SESSION_SECRET = 'test-secret-test-secret-test-secret-1234'
 process.env.GITHUB_CLIENT_ID = ''
 process.env.GITHUB_CLIENT_SECRET = ''
-process.env.ANTHROPIC_API_KEY = ''
 
 let server: Server
 let server2: Server
@@ -285,12 +284,6 @@ describe('workflow', () => {
   it('lists reviews', async () => {
     const { json } = await call('GET', `${REPO}/pulls`)
     expect(json.pulls.some((p: { number: number }) => p.number === 14)).toBe(true)
-  })
-
-  it('keeps Sha smart answers off without an API key', async () => {
-    const res = await call('POST', '/sha/chat', { messages: [{ role: 'user', content: 'hello' }] })
-    expect(res.status).toBe(404)
-    expect(res.json.code).toBe('SHA_AI_OFF')
   })
 
   it('signs out', async () => {

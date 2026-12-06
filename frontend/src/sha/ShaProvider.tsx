@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowUp, RotateCcw, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowUp, ChevronDown, ListChecks, RotateCcw, Search, X } from 'lucide-react'
 import type { BranchOverview, CommitSummary, FeatureSummary, PullSummary } from '@shared/types'
 import {
   SHA_ACTION_LABELS,
+  SHA_CATEGORIES,
   SHA_CONFIDENT,
   SHA_TOPIC_BY_ID,
   matchSha,
@@ -13,7 +14,7 @@ import {
   type ShaPage,
 } from '@shared/sha'
 import { api } from '@/lib/api'
-import { qk, repoApi, useConfig, useMe } from '@/lib/queries'
+import { qk, repoApi, useMe } from '@/lib/queries'
 import { featureStatus, firstLine } from '@/lib/status'
 import { cn, timeAgo } from '@/lib/utils'
 import { ShaAvatar } from './ShaAvatar'
@@ -59,7 +60,9 @@ interface Msg {
   actions?: ShaAction[]
   /** follow-up topic ids */
   chips?: string[]
-  source?: 'guide' | 'live' | 'ai'
+  source?: 'guide' | 'live'
+  /** show a "browse all questions" button under this answer */
+  browse?: boolean
 }
 
 interface ShaCtx {
@@ -95,19 +98,15 @@ export function ShaProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const me = useMe()
-  const config = useConfig()
   const where = useMemo(() => whereFrom(location.pathname, location.search), [location.pathname, location.search])
   const [open, setOpenState] = useState(() => localStorage.getItem(OPEN) === '1')
   const [msgs, setMsgs] = useState<Msg[]>(load)
   const [typing, setTyping] = useState(false)
   const [nudge, setNudge] = useState(false)
   const signedIn = Boolean(me.data)
-  const smart = Boolean(config.data?.shaAi && signedIn)
   const firstName = (me.data?.user.name ?? me.data?.user.login ?? '').split(' ')[0]
 
-  const msgsRef = useRef(msgs)
   useEffect(() => {
-    msgsRef.current = msgs
     sessionStorage.setItem(STORE, JSON.stringify(msgs.slice(-60)))
   }, [msgs])
 
@@ -224,7 +223,7 @@ export function ShaProvider({ children }: { children: ReactNode }) {
   }
 
   const respond = useCallback(
-    async (question: string, history: Msg[], topicId?: string) => {
+    async (question: string, topicId?: string) => {
       setTyping(true)
       const started = Date.now()
       let reply: Omit<Msg, 'id'> | null = topicId ? answerTopic(topicId) : await live(question)
@@ -236,23 +235,6 @@ export function ShaProvider({ children }: { children: ReactNode }) {
           reply = answerTopic(top.topic.id)!
           const related = matches.slice(1).filter((m) => m.score >= SHA_CONFIDENT && !reply!.chips?.includes(m.topic.id))
           if (related.length) reply.chips = [...related.map((m) => m.topic.id), ...(reply.chips ?? [])].slice(0, 4)
-        } else if (smart) {
-          try {
-            const convo = [...history, { from: 'user', text: question } as Msg]
-              .filter((m) => m.text)
-              .slice(-10)
-            while (convo.length && convo[0].from !== 'user') convo.shift()
-            const r = await api<{ reply: string; actions: ShaAction[] }>('/sha/chat', {
-              method: 'POST',
-              body: {
-                messages: convo.map((m) => ({ role: m.from === 'user' ? 'user' : 'assistant', content: m.text.slice(0, 2000) })),
-                context: { page: where.page, repo: where.owner ? `${where.owner}/${where.repo}` : undefined, branch: where.branch },
-              },
-            })
-            reply = { from: 'sha', text: r.reply, actions: r.actions, source: 'ai' }
-          } catch {
-            reply = null
-          }
         }
         if (!reply) {
           const guesses = matches.map((m) => m.topic.id)
@@ -261,19 +243,20 @@ export function ShaProvider({ children }: { children: ReactNode }) {
             from: 'sha',
             text: guesses.length
               ? 'I’m not 100% sure what you mean. Is it one of these?'
-              : 'Hmm, I don’t know that one yet. 🤔 Try asking in a different way, or pick one of these:',
+              : 'Hmm, I don’t know that one yet. 🤔 Try asking in a different way, pick one of these, or browse every question I can answer.',
             chips: [...new Set([...guesses, ...fill])].slice(0, 4),
             source: 'guide',
+            browse: true,
           }
         }
       }
       // A short, natural pause so answers don't feel robotic.
-      const min = reply.source === 'ai' ? 0 : Math.min(450 + reply.text.length * 1.2, 1100)
+      const min = Math.min(450 + reply.text.length * 1.2, 1100)
       await sleep(Math.max(0, min - (Date.now() - started)))
       setTyping(false)
       push(reply)
     },
-    [live, smart, where],
+    [live, where],
   )
 
   const ask = useCallback(
@@ -281,9 +264,8 @@ export function ShaProvider({ children }: { children: ReactNode }) {
       const q = question.trim()
       if (!q) return
       setOpen(true)
-      const history = msgsRef.current
       setMsgs((ms) => [...ms, { id: nextId++, from: 'user', text: q }])
-      void respond(q, history, topicId)
+      void respond(q, topicId)
     },
     [respond, setOpen],
   )
@@ -321,7 +303,6 @@ export function ShaProvider({ children }: { children: ReactNode }) {
         typing={typing}
         page={where.page}
         firstName={firstName}
-        smart={smart}
         nudge={nudge}
         onAsk={ask}
         onAction={go}
@@ -355,7 +336,6 @@ function ShaPanel({
   typing,
   page,
   firstName,
-  smart,
   nudge,
   onAsk,
   onAction,
@@ -367,13 +347,13 @@ function ShaPanel({
   typing: boolean
   page: ShaPage
   firstName: string
-  smart: boolean
   nudge: boolean
   onAsk: (q: string, topicId?: string) => void
   onAction: (a: ShaAction) => void
   onReset: () => void
 }) {
   const [input, setInput] = useState('')
+  const [browsing, setBrowsing] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const suggestions = shaSuggestions(page)
@@ -386,10 +366,19 @@ function ShaPanel({
   }, [open])
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (browsing) setBrowsing(false)
+      else setOpen(false)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, setOpen])
+  }, [open, setOpen, browsing])
+
+  const pick = (id: string) => {
+    setBrowsing(false)
+    onAsk(SHA_TOPIC_BY_ID.get(id)!.title, id)
+  }
 
   const send = () => {
     if (!input.trim() || typing) return
@@ -438,13 +427,17 @@ function ShaPanel({
             <p className="font-semibold leading-tight">Sha</p>
             <p className="flex items-center gap-1.5 text-xs text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-added" /> Your Git-easy guide
-              {smart && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-accent-soft px-1.5 text-[10px] font-medium text-accent">
-                  <Sparkles className="h-2.5 w-2.5" /> smart
-                </span>
-              )}
             </p>
           </div>
+          <button
+            onClick={() => setBrowsing((b) => !b)}
+            className={cn('rounded-lg p-2 hover:bg-surface-2 hover:text-fg', browsing ? 'bg-accent-soft text-accent' : 'text-subtle')}
+            title="Browse all questions"
+            aria-label="Browse all questions"
+            aria-pressed={browsing}
+          >
+            <ListChecks className="h-4 w-4" />
+          </button>
           {msgs.length > 0 && (
             <button onClick={onReset} className="rounded-lg p-2 text-subtle hover:bg-surface-2 hover:text-fg" title="Start over" aria-label="Start over">
               <RotateCcw className="h-4 w-4" />
@@ -455,7 +448,9 @@ function ShaPanel({
           </button>
         </header>
 
-        <div ref={scroller} className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
+        {browsing && <QuestionBrowser onPick={pick} onBack={() => setBrowsing(false)} />}
+
+        <div ref={scroller} className={cn('flex-1 space-y-4 overflow-y-auto px-4 py-5', browsing && 'hidden')}>
           {/* Welcome */}
           <Bubble from="sha">
             <ShaText
@@ -463,13 +458,15 @@ function ShaPanel({
             />
           </Bubble>
           {msgs.length === 0 && (
-            <Chips ids={suggestions.map((s) => s.id)} onPick={(id) => onAsk(SHA_TOPIC_BY_ID.get(id)!.title, id)} />
+            <>
+              <Chips ids={suggestions.map((s) => s.id)} onPick={pick} />
+              <BrowseLink onClick={() => setBrowsing(true)} />
+            </>
           )}
 
           {msgs.map((m, i) => (
             <div key={m.id} className="space-y-2 animate-slide-up">
               <Bubble from={m.from}>{m.from === 'sha' ? <ShaText text={m.text} /> : m.text}</Bubble>
-              {m.from === 'sha' && m.source === 'ai' && <p className="pl-11 text-[10.5px] text-subtle">Smart answer · may not be perfect</p>}
               {m.from === 'sha' && m.actions && m.actions.length > 0 && (
                 <div className="flex flex-wrap gap-2 pl-11">
                   {m.actions.map((a) => (
@@ -484,8 +481,9 @@ function ShaPanel({
                 </div>
               )}
               {m.from === 'sha' && i === msgs.length - 1 && !typing && m.chips && m.chips.length > 0 && (
-                <Chips ids={m.chips} onPick={(id) => onAsk(SHA_TOPIC_BY_ID.get(id)!.title, id)} />
+                <Chips ids={m.chips} onPick={pick} />
               )}
+              {m.from === 'sha' && i === msgs.length - 1 && !typing && m.browse && <BrowseLink onClick={() => setBrowsing(true)} />}
             </div>
           ))}
 
@@ -500,13 +498,13 @@ function ShaPanel({
           )}
         </div>
 
-        <footer className="border-t border-border p-3">
+        <footer className={cn('border-t border-border p-3', browsing && 'hidden')}>
           {msgs.length > 0 && (
             <div className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1">
               {suggestions.slice(0, 3).map((t) => (
                 <button
                   key={t.id}
-                  onClick={() => onAsk(t.title, t.id)}
+                  onClick={() => pick(t.id)}
                   className="shrink-0 rounded-full border border-border px-2.5 py-1 text-[11.5px] text-muted hover:border-accent hover:text-accent"
                 >
                   {t.title}
@@ -577,6 +575,85 @@ function Chips({ ids, onPick }: { ids: string[]; onPick: (id: string) => void })
             {t!.title}
           </button>
         ))}
+    </div>
+  )
+}
+
+function BrowseLink({ onClick }: { onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="ml-11 inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline">
+      <ListChecks className="h-3.5 w-3.5" /> Browse all questions
+    </button>
+  )
+}
+
+/** Every question Sha knows, grouped by subject, with a quick filter. */
+function QuestionBrowser({ onPick, onBack }: { onPick: (id: string) => void; onBack: () => void }) {
+  const [filter, setFilter] = useState('')
+  const [openGroup, setOpenGroup] = useState<string | null>(SHA_CATEGORIES[0].title)
+  const f = filter.trim().toLowerCase()
+  const groups = SHA_CATEGORIES.map((c) => ({
+    title: c.title,
+    topics: c.ids
+      .map((id) => SHA_TOPIC_BY_ID.get(id)!)
+      .filter((t) => !f || t.title.toLowerCase().includes(f) || t.keywords.some((k) => k.includes(f))),
+  })).filter((g) => g.topics.length > 0)
+  const total = SHA_CATEGORIES.reduce((n, c) => n + c.ids.length, 0)
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="border-b border-border px-4 py-3">
+        <button onClick={onBack} className="mb-2 inline-flex items-center gap-1 text-xs text-muted hover:text-fg">
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to chat
+        </button>
+        <p className="text-sm font-semibold">All questions ({total})</p>
+        <p className="text-xs text-muted">Tap a question and Sha answers it.</p>
+        <label className="mt-2.5 flex items-center gap-2 rounded-lg border border-border bg-surface-2/50 px-2.5 focus-within:border-accent">
+          <Search className="h-4 w-4 text-subtle" />
+          <input
+            autoFocus
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Filter, e.g. upload, review, undo"
+            className="h-9 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle"
+            aria-label="Filter questions"
+          />
+        </label>
+      </div>
+      <div className="flex-1 overflow-y-auto px-2 py-2">
+        {groups.length === 0 && <p className="px-3 py-6 text-center text-sm text-muted">No question matches “{filter}”.</p>}
+        {groups.map((g) => {
+          const expanded = Boolean(f) || openGroup === g.title
+          return (
+            <section key={g.title} className="mb-1">
+              <button
+                onClick={() => setOpenGroup(expanded && !f ? null : g.title)}
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-surface-2"
+                aria-expanded={expanded}
+              >
+                <span>
+                  {g.title} <span className="font-normal text-subtle">· {g.topics.length}</span>
+                </span>
+                <ChevronDown className={cn('h-4 w-4 text-subtle transition-transform', expanded && 'rotate-180')} />
+              </button>
+              {expanded && (
+                <ul className="pb-2 pl-3 pr-1">
+                  {g.topics.map((t) => (
+                    <li key={t.id}>
+                      <button
+                        onClick={() => onPick(t.id)}
+                        className="w-full rounded-lg px-3 py-2 text-left text-[13px] text-muted transition hover:bg-accent-soft/50 hover:text-accent"
+                      >
+                        {t.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )
+        })}
+      </div>
     </div>
   )
 }

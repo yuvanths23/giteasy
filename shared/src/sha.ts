@@ -1,7 +1,8 @@
 /**
- * Sha: the in-app guide. This file is the knowledge base that the browser uses
- * to answer instantly (no server, no cost), and that the server gives to the
- * AI model as background when "smart answers" are switched on.
+ * Sha: the in-app guide. This file is the whole knowledge base: a fixed set of
+ * questions and answers that the browser matches instantly (no AI, no server,
+ * no cost). To teach Sha something new, add a topic to SHA_TOPICS and put its
+ * id in a SHA_CATEGORIES group so it shows up in "Browse all questions".
  *
  * Answers use a tiny markdown subset: **bold**, `code`, "- " bullets,
  * "1. " numbered steps and blank lines between paragraphs.
@@ -742,9 +743,15 @@ export function shaSuggestions(page: ShaPage, limit = 4): ShaTopic[] {
   return [...own, ...fill].slice(0, limit)
 }
 
-/** The whole guide as plain text: background for the AI model. */
-export function shaKnowledgeText(): string {
-  return SHA_TOPICS.filter((t) => !['hello', 'thanks', 'who-are-you'].includes(t.id))
-    .map((t) => `### ${t.title}\n${t.answer}`)
-    .join('\n\n')
-}
+/** Every question, grouped for the "Browse all questions" list. */
+export const SHA_CATEGORIES: { title: string; ids: string[] }[] = [
+  { title: 'Getting started', ids: ['what-is-this', 'first-time', 'sign-in', 'signin-disabled', 'org-access', 'no-repos', 'switch-repo', 'demo'] },
+  { title: 'Git words, explained simply', ids: ['what-is-repo', 'what-is-branch', 'why-base', 'what-is-commit', 'what-is-pr', 'what-is-merge', 'what-is-project'] },
+  { title: 'Starting work', ids: ['safe', 'new-or-existing', 'start-feature', 'naming', 'structure', 'change-structure', 'find-my-work'] },
+  { title: 'Uploading files', ids: ['upload-folder', 'zip', 'single-files', 'file-browser', 'replace-folder', 'delete-file', 'blocked-files', 'file-too-big'] },
+  { title: 'Saving', ids: ['review-save', 'commit-message', 'save-failed', 'teammate-saved', 'conflict', 'behind'] },
+  { title: 'Reviews', ids: ['ask-review', 'reviewer-missing', 'draft', 'review-status', 'changes-requested', 'after-approval', 'delete-branch'] },
+  { title: 'History and fixing mistakes', ids: ['history', 'who-changed', 'undo', 'wrong-file'] },
+  { title: 'Permissions and teamwork', ids: ['read-only', 'protected', 'same-branch-two-people', 'who-sees', 'how-long', 'activity-page'] },
+  { title: 'Account and app', ids: ['sign-out', 'dark-mode', 'mobile', 'data-stored', 'human-help'] },
+]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SHA_CONFIDENT, SHA_TOPICS, SHA_TOPIC_BY_ID, matchSha, shaKnowledgeText, shaSuggestions } from '../shared/src/sha'
+import { SHA_CATEGORIES, SHA_CONFIDENT, SHA_TOPICS, SHA_TOPIC_BY_ID, matchSha, shaSuggestions } from '../shared/src/sha'
 
 const best = (q: string) => {
   const [m] = matchSha(q)
@@ -45,9 +45,16 @@ describe('Sha knowledge base', () => {
     expect(matchSha('')).toEqual([])
   })
 
-  it('suggests questions for every page and builds the AI background text', () => {
+  it('suggests questions for every page', () => {
     expect(shaSuggestions('feature-upload').length).toBeGreaterThan(0)
     expect(shaSuggestions('login').map((t) => t.id)).toContain('sign-in')
-    expect(shaKnowledgeText()).toContain('### How do I upload my folder?')
+  })
+
+  it('lists every real question exactly once in the browse list', () => {
+    const listed = SHA_CATEGORIES.flatMap((c) => c.ids)
+    expect(new Set(listed).size).toBe(listed.length)
+    for (const id of listed) expect(SHA_TOPIC_BY_ID.has(id), id).toBe(true)
+    const smallTalk = ['hello', 'thanks', 'who-are-you']
+    for (const t of SHA_TOPICS) if (!smallTalk.includes(t.id)) expect(listed, t.id).toContain(t.id)
   })
 })

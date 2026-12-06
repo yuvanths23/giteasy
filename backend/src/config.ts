@@ -43,8 +43,6 @@ export const config = {
   demoMode: parseBool(env.DEMO_MODE) ?? (!githubConfigured && !isProduction),
   branchPrefix: env.BRANCH_PREFIX ?? 'feature-',
   defaultBaseBranch: env.DEFAULT_BASE_BRANCH ?? 'release',
-  /** Sha's smart answers: on when an Anthropic API key is present, unless SHA_AI=false */
-  shaAi: Boolean(env.ANTHROPIC_API_KEY) && parseBool(env.SHA_AI) !== false,
   protectedBranches: (env.PROTECTED_BRANCHES ?? 'main,master,release')
     .split(',')
     .map((s) => s.trim())
@@ -59,7 +57,6 @@ export function publicConfig(): AppConfig {
     branchPrefix: config.branchPrefix,
     defaultBaseBranch: config.defaultBaseBranch,
     protectedBranches: config.protectedBranches,
-    shaAi: config.shaAi,
     limits: {
       maxFileBytes: MAX_FILE_BYTES,
       maxCommitBytes: MAX_COMMIT_BYTES,

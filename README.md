@@ -50,11 +50,11 @@ Team rules are configured in `backend/.env`:
 
 Sha opens from the round button at the bottom right, or **Ask Sha** in the left menu. Users ask in their own words ("I uploaded the wrong file", "how do I send it to my manager?").
 
-- **Built-in answers (always on, free):** about 60 topics written for non-technical users, matched to the question with fuzzy, rarity-weighted keyword matching. Answers suggest follow-up questions and offer buttons that take the user to the right screen. Sha also suggests questions for the page the user is on.
+- **Predefined answers:** about 60 questions and answers written for non-technical users. A typed question is matched to them with fuzzy, rarity-weighted keyword matching, entirely in the browser: no AI service, no API key, no cost. Answers suggest follow-up questions and offer buttons that take the user to the right screen. Sha also suggests questions for the page the user is on.
+- **Browse all questions:** the list icon in Sha's header (or the link under the suggestions) shows every question, grouped by subject, with a filter box.
 - **Live answers:** "who made the last change?", "how are my features doing?" and "any open reviews?" are answered from GitHub for the current repository or branch.
-- **Smart answers (optional):** set `ANTHROPIC_API_KEY` in `backend/.env` (or in Render) and anything outside the built-in guide is answered by Claude (`claude-opus-5-5`), using the guide as background. They're limited to 30 questions per user every 10 minutes, and usage is billed to that Anthropic account. Without a key, Sha still works fully from its built-in guide.
 
-The knowledge base lives in `shared/src/sha.ts`. Add a topic there and it is used by both the instant answers and the AI.
+The questions and answers live in `shared/src/sha.ts`. To add one, add a topic to `SHA_TOPICS` and put its id in a `SHA_CATEGORIES` group.
 
 ## No database (stateless)
 

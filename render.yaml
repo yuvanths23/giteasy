@@ -25,5 +25,3 @@ services:
         sync: false
       - key: DEFAULT_BASE_BRANCH
         value: release
-      - key: ANTHROPIC_API_KEY # optional: enables Sha's smart answers
-        sync: false

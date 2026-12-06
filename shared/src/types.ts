@@ -16,8 +16,6 @@ export interface AppConfig {
   defaultBaseBranch: string
   protectedBranches: string[]
   limits: { maxFileBytes: number; maxCommitBytes: number; maxFilesPerCommit: number }
-  /** Sha can use an AI model for questions outside its built-in guide */
-  shaAi: boolean
 }
 
 export interface Repo {
