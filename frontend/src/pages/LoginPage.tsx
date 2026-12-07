@@ -15,6 +15,7 @@ const ERRORS: Record<string, string> = {
   github_not_configured: 'GitHub sign-in is not configured on this server yet.',
   session_expired: 'Your session expired. Please sign in again.',
   oauth_error: 'GitHub returned an error during sign-in.',
+  not_allowed: 'Your GitHub account isn’t on this site’s access list. Ask the person who runs it to add you.',
 }
 
 const GitHubMark = () => (

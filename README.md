@@ -52,6 +52,7 @@ Team rules are configured in `backend/.env`:
 | `BRANCH_PREFIX` | `feature-` | New feature branches are named `<prefix><name>` |
 | `PROTECTED_BRANCHES` | `main,master,release` | The app refuses to save to these branches. Changes reach them through review |
 | `GITHUB_SCOPES` | `repo read:user` | Use `public_repo read:user` if you only work with public repos |
+| `ALLOWED_GITHUB_USERS` | (empty: anyone) | Comma-separated GitHub usernames allowed to sign in. Others are turned away and their token is cancelled. Sign-ins and sign-outs are written to the server log as `[auth] signed in: <login>` |
 
 ## Sha, the built-in guide
 

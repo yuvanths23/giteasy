@@ -68,7 +68,14 @@ authRouter.get(
     if (!token) return fail('token_exchange_failed')
 
     const user = await new GitHubProvider(token).getUser()
+    if (config.allowedUsers.length > 0 && !config.allowedUsers.includes(user.login.toLowerCase())) {
+      // Not on the list: hand the token straight back to GitHub and keep nothing.
+      await revokeGitHubToken(token)
+      console.log(`[auth] sign-in refused (not on ALLOWED_GITHUB_USERS): ${user.login}`)
+      return fail('not_allowed')
+    }
     startSession(res, { user, provider: 'github', token })
+    console.log(`[auth] signed in: ${user.login}${user.name ? ` (${user.name})` : ''}`)
     res.redirect(`${config.appUrl}/`)
   }),
 )
@@ -85,21 +92,26 @@ authRouter.post(
   '/auth/logout',
   asyncHandler(async (req, res) => {
     const token = req.auth?.provider === 'github' ? req.auth.token : undefined
+    if (req.auth?.provider === 'github') console.log(`[auth] signed out: ${req.auth.user.login}`)
     endSession(res)
     // Revoke the GitHub token too, so a copied cookie is useless after sign-out.
-    if (token && config.github.configured) {
-      const basic = Buffer.from(`${config.github.clientId}:${config.github.clientSecret}`).toString('base64')
-      await fetch(`https://api.github.com/applications/${config.github.clientId}/token`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Basic ${basic}`,
-          Accept: 'application/vnd.github+json',
-          'User-Agent': 'git-extension-workflow-manager',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ access_token: token }),
-      }).catch(() => undefined)
-    }
+    if (token) await revokeGitHubToken(token)
     res.json({ ok: true })
   }),
 )
+
+/** Tells GitHub to cancel an access token. Failures are ignored: the session is gone either way. */
+async function revokeGitHubToken(token: string) {
+  if (!config.github.configured) return
+  const basic = Buffer.from(`${config.github.clientId}:${config.github.clientSecret}`).toString('base64')
+  await fetch(`https://api.github.com/applications/${config.github.clientId}/token`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Basic ${basic}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'git-easy',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ access_token: token }),
+  }).catch(() => undefined)
+}

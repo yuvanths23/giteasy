@@ -47,6 +47,11 @@ export const config = {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean),
+  /** GitHub usernames allowed to sign in (lower-case). Empty = anyone with a GitHub account. */
+  allowedUsers: (env.ALLOWED_GITHUB_USERS ?? '')
+    .split(/[\s,]+/)
+    .map((s) => s.trim().replace(/^@/, '').toLowerCase())
+    .filter(Boolean),
 }
 
 export function publicConfig(): AppConfig {
