@@ -159,7 +159,6 @@ export function ChangesView({ feature, project, staging, headSha, isProtected, o
           isProtected={isProtected}
           onCommitted={onCommitted}
           onError={onCommitError}
-          onBack={onGoToFiles}
         />
       </aside>
 

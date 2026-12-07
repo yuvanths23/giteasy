@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
@@ -54,6 +54,7 @@ type Tab = 'upload' | 'review' | 'pr' | 'history'
 export function FeaturePage() {
   const { owner = '', repo = '', branch = '' } = useParams()
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const tab = (params.get('tab') as Tab) || 'upload'
   const setParam = useCallback(
     (k: string, v: string | null) =>
@@ -348,7 +349,20 @@ export function FeaturePage() {
             </Link>
           </nav>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight">{feature.featureName}</h1>
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                onClick={() =>
+                  // Back to wherever you came from (Reviews, Overview…); the repository overview if opened directly
+                  (window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(`/repo/${owner}/${repo}`)
+                }
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-muted transition hover:border-accent hover:text-accent"
+                title="Back"
+                aria-label="Back"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <h1 className="truncate text-2xl font-semibold tracking-tight">{feature.featureName}</h1>
+            </div>
             <div className="ml-auto flex items-center gap-1.5">
               <Button
                 size="sm"
@@ -545,7 +559,7 @@ export function FeaturePage() {
           onDiscardAll={() => setConfirmDiscard(true)}
         />
       ) : tab === 'pr' ? (
-        <PullRequestView feature={feature} onGoToFiles={() => setTab('upload')} onBack={() => setTab(changeCount > 0 ? 'review' : 'upload')} />
+        <PullRequestView feature={feature} onGoToFiles={() => setTab('upload')} />
       ) : (
         <HistoryView feature={feature} />
       )}

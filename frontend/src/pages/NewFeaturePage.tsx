@@ -140,7 +140,6 @@ export function NewFeaturePage() {
 
   const canCreate = Boolean(base && structure && generated && !branchError && (!needsProject || (chosenProject && !projectError)))
   const baseSha = branches.data?.branches.find((b) => b.name === base)?.sha
-  const progress = ((stepIndex + 1) / steps.length) * 100
 
   // Answers so far, shown as a quiet summary line
   const answers: { label: string; value: ReactNode; step: StepKey }[] = []
@@ -150,15 +149,20 @@ export function NewFeaturePage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* Progress */}
-      <div className="h-1 w-full bg-surface-2">
-        <div className="h-full bg-gradient-to-r from-accent to-[#0d9488] transition-all duration-500" style={{ width: `${progress}%` }} />
-      </div>
-
-      <div className="flex w-full flex-1 flex-col px-4 py-8 sm:px-8">
-        <p className="text-sm text-muted">
-          New feature in <span className="font-medium text-fg">{repo}</span> · Step {stepIndex + 1} of {steps.length}
-        </p>
+      <div className={cn('flex w-full flex-1 flex-col px-4 py-8 sm:px-8', step === 'structure' ? 'max-w-6xl' : 'max-w-3xl')}>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => (stepIndex > 0 ? back() : navigate(`/repo/${owner}/${repo}`))}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-muted transition hover:border-accent hover:text-accent"
+            title={stepIndex > 0 ? 'Back to the previous step' : `Back to ${repo}`}
+            aria-label="Back"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <p className="text-sm text-muted">
+            New feature in <span className="font-medium text-fg">{repo}</span> · Step {stepIndex + 1} of {steps.length}
+          </p>
+        </div>
 
         {answers.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
@@ -176,7 +180,7 @@ export function NewFeaturePage() {
           </div>
         )}
 
-        <div className="flex-1 py-10 sm:py-14">
+        <div className="flex-1 py-8 sm:py-10">
           {step === 'base' && (
             <Question
               title={
@@ -233,7 +237,7 @@ export function NewFeaturePage() {
                 <StructureSetup
                   initial={pending?.s}
                   doneLabel="Continue"
-                  onBack={back}
+                  onCancel={() => navigate(`/repo/${owner}/${repo}`)}
                   onDone={(s, target) => {
                     setPending({ s, target })
                     next()
@@ -345,24 +349,9 @@ export function NewFeaturePage() {
           )}
         </div>
 
-        {/* Navigation: Back (or Cancel on the first step) on the left, the next step on the right */}
+        {/* Navigation: the next step first, then Cancel. Going back is the arrow at the top. */}
         {step !== 'structure' && (
-          <div className="flex items-center justify-between gap-3 border-t border-border pr-20 pt-6">
-            {stepIndex > 0 ? (
-              <Button variant="secondary" size="lg" className="h-12 px-5 text-base" icon={<ArrowLeft className="h-4 w-4" />} onClick={back}>
-                Back
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                size="lg"
-                className="h-12 px-5 text-base"
-                icon={<X className="h-4 w-4" />}
-                onClick={() => navigate(`/repo/${owner}/${repo}`)}
-              >
-                Cancel
-              </Button>
-            )}
+          <div className="flex items-center gap-3 border-t border-border pt-6">
             {step === 'name' ? (
               <Button
                 variant="primary"
@@ -386,6 +375,15 @@ export function NewFeaturePage() {
                 Continue <ArrowRight className="h-4 w-4" />
               </Button>
             )}
+            <Button
+              variant="secondary"
+              size="lg"
+              className="h-12 px-5 text-base"
+              icon={<X className="h-4 w-4" />}
+              onClick={() => navigate(`/repo/${owner}/${repo}`)}
+            >
+              Cancel
+            </Button>
           </div>
         )}
       </div>

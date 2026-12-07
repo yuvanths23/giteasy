@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Check, FolderTree, GripVertical, HardDrive, Plus, Trash2, Users } from 'lucide-react'
+import { Check, FolderTree, GripVertical, HardDrive, Plus, Trash2, Users, X } from 'lucide-react'
 import type { ExtensionStructure, StructureFolder } from '@shared/types'
 import { STRUCTURE_FILE, STRUCTURE_PRESETS, folderIdFromLabel, validateStructure } from '@shared/structure'
 import { normalizeRepoPath } from '@shared/rules'
@@ -49,14 +49,14 @@ export function StructureSetup({
   onDone,
   busy,
   doneLabel = 'Use this structure',
-  onBack,
+  onCancel,
 }: {
   initial?: ExtensionStructure | null
   onDone: (s: ExtensionStructure, target: StructureSaveTarget) => void
   busy?: boolean
   doneLabel?: string
-  /** shows a Back button next to the done button */
-  onBack?: () => void
+  /** shows a Cancel button after the done button */
+  onCancel?: () => void
 }) {
   const [preset, setPreset] = useState(initial ? 'custom' : STRUCTURE_PRESETS[0].id)
   const start = initial ?? STRUCTURE_PRESETS[0].structure
@@ -249,17 +249,16 @@ export function StructureSetup({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 pr-16">
-        {onBack && (
-          <Button variant="secondary" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
-            Back
-          </Button>
-        )}
-        <span className="flex-1" />
-        {error && <p className="text-xs text-deleted">{error}</p>}
+      <div className="flex flex-wrap items-center gap-3">
         <Button variant="primary" size="lg" disabled={Boolean(error)} loading={busy} onClick={() => onDone(structure, target)}>
           {doneLabel}
         </Button>
+        {onCancel && (
+          <Button variant="secondary" size="lg" icon={<X className="h-4 w-4" />} onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+        {error && <p className="text-xs text-deleted">{error}</p>}
       </div>
     </div>
   )

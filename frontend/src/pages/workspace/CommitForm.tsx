@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, CloudUpload, Lock, Wand2 } from 'lucide-react'
+import { CloudUpload, Lock, Wand2 } from 'lucide-react'
 import { commitSubjectHint, slugifyFeatureName, validateCommitMessage } from '@shared/rules'
 import type { CommitRequestManifest, CommitResult } from '@shared/types'
 import { Button, Callout, Term } from '@/components/ui'
@@ -17,8 +17,6 @@ interface Props {
   isProtected: boolean
   onCommitted: (result: CommitResult, paths: string[]) => void
   onError: (err: ApiError) => void
-  /** shows a Back button next to Save */
-  onBack?: () => void
 }
 
 /** Friendly names for conventional-commit types. */
@@ -43,7 +41,7 @@ function suggestSummary(changes: StagedChange[]): string {
   return [describe('add', added), describe('update', modified), describe('remove', deleted)].filter(Boolean).join(', ')
 }
 
-export function CommitForm({ feature, project, selected, headSha, isProtected, onCommitted, onError, onBack }: Props) {
+export function CommitForm({ feature, project, selected, headSha, isProtected, onCommitted, onError }: Props) {
   const [mode, setMode] = useState<'simple' | 'free'>('simple')
   const [type, setType] = useState<string>('feat')
   const scope = slugifyFeatureName(project || feature.featureName)
@@ -182,11 +180,6 @@ export function CommitForm({ feature, project, selected, headSha, isProtected, o
       )}
 
       <div className="mt-3 flex gap-2">
-      {onBack && (
-        <Button variant="secondary" size="lg" className="shrink-0" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack} disabled={busy}>
-          Back
-        </Button>
-      )}
       <Button
         variant="primary"
         size="lg"

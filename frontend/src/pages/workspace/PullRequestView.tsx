@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
-  ArrowLeft,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -214,7 +213,7 @@ function PullCard({ feature, pr, onGoToFiles, onRefresh, refreshing }: { feature
   )
 }
 
-function CreatePullForm({ feature: workspace, onBack }: { feature: FeatureCtx; onBack?: () => void }) {
+function CreatePullForm({ feature: workspace }: { feature: FeatureCtx }) {
   const qc = useQueryClient()
   const toast = useToast()
   const me = useMe()
@@ -335,14 +334,7 @@ function CreatePullForm({ feature: workspace, onBack }: { feature: FeatureCtx; o
           <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} className="accent-[rgb(var(--accent))]" />
           Draft (not ready for review yet)
         </label>
-        <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
-          {onBack ? (
-            <Button variant="secondary" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
-              Back
-            </Button>
-          ) : (
-            <span />
-          )}
+        <div className="flex items-center gap-3 border-t border-border pt-4">
           <Button
             variant="success"
             size="lg"
@@ -359,7 +351,7 @@ function CreatePullForm({ feature: workspace, onBack }: { feature: FeatureCtx; o
   )
 }
 
-export function PullRequestView({ feature, onGoToFiles, onBack }: { feature: FeatureCtx; onGoToFiles: () => void; onBack?: () => void }) {
+export function PullRequestView({ feature, onGoToFiles }: { feature: FeatureCtx; onGoToFiles: () => void }) {
   const pull = usePull(feature)
 
   return (
@@ -380,7 +372,7 @@ export function PullRequestView({ feature, onGoToFiles, onBack }: { feature: Fea
                 You can send it for review again below.
               </Callout>
             )}
-            <CreatePullForm feature={feature} onBack={onBack} />
+            <CreatePullForm feature={feature} />
           </>
         )}
       </div>
