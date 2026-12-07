@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
+  ArrowLeft,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -19,6 +20,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import type { PullRequest, ReviewState } from '@shared/types'
+import { Select } from '@/components/Select'
 import { Avatar, BranchPill, Button, Callout, EmptyState, Modal, Skeleton, Term } from '@/components/ui'
 import { useToast } from '@/components/Toaster'
 import { api } from '@/lib/api'
@@ -212,7 +214,7 @@ function PullCard({ feature, pr, onGoToFiles, onRefresh, refreshing }: { feature
   )
 }
 
-function CreatePullForm({ feature: workspace }: { feature: FeatureCtx }) {
+function CreatePullForm({ feature: workspace, onBack }: { feature: FeatureCtx; onBack?: () => void }) {
   const qc = useQueryClient()
   const toast = useToast()
   const me = useMe()
@@ -272,15 +274,17 @@ function CreatePullForm({ feature: workspace }: { feature: FeatureCtx }) {
           <span className="text-muted">Merge</span>
           <BranchPill name={workspace.branch} tone="accent" />
           <span className="text-muted">into</span>
-          <select className="input h-8 w-auto min-w-[140px] text-[13px]" value={base} onChange={(e) => setBase(e.target.value)} aria-label="Target branch">
-            {(branches.data?.branches ?? [{ name: workspace.baseBranch }])
-              .filter((b) => b.name !== workspace.branch)
-              .map((b) => (
-                <option key={b.name} value={b.name}>
-                  {b.name}
-                </option>
-              ))}
-          </select>
+          <div className="w-60">
+            <Select
+              size="sm"
+              value={base}
+              onChange={setBase}
+              aria-label="Target branch"
+              options={(branches.data?.branches ?? [{ name: workspace.baseBranch }])
+                .filter((b) => b.name !== workspace.branch)
+                .map((b) => ({ value: b.name, label: b.name, hint: b.name === workspace.baseBranch ? 'your team’s' : undefined }))}
+            />
+          </div>
           {!history.isLoading && (
             <span className="text-xs text-muted">
               · {ahead} commit{ahead === 1 ? '' : 's'}
@@ -332,6 +336,12 @@ function CreatePullForm({ feature: workspace }: { feature: FeatureCtx }) {
             <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} className="accent-[rgb(var(--accent))]" />
             Draft (not ready for review yet)
           </label>
+          <div className="flex items-center gap-2">
+          {onBack && (
+            <Button variant="secondary" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
+              Back
+            </Button>
+          )}
           <Button
             variant="success"
             size="lg"
@@ -342,13 +352,14 @@ function CreatePullForm({ feature: workspace }: { feature: FeatureCtx }) {
           >
             {draft ? 'Save as draft' : reviewers.length ? `Send to ${reviewers.length} reviewer${reviewers.length > 1 ? 's' : ''}` : 'Send for review'}
           </Button>
+          </div>
         </div>
       </div>
     </div>
   )
 }
 
-export function PullRequestView({ feature, onGoToFiles }: { feature: FeatureCtx; onGoToFiles: () => void }) {
+export function PullRequestView({ feature, onGoToFiles, onBack }: { feature: FeatureCtx; onGoToFiles: () => void; onBack?: () => void }) {
   const pull = usePull(feature)
 
   return (
@@ -369,7 +380,7 @@ export function PullRequestView({ feature, onGoToFiles }: { feature: FeatureCtx;
                 You can send it for review again below.
               </Callout>
             )}
-            <CreatePullForm feature={feature} />
+            <CreatePullForm feature={feature} onBack={onBack} />
           </>
         )}
       </div>

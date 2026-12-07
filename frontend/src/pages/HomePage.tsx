@@ -53,7 +53,7 @@ export function HomePage() {
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
           What are you{' '}
-          <span className="bg-gradient-to-r from-accent via-[#9b5cf6] to-[#ec4899] bg-clip-text text-transparent">shipping</span> today?
+          <span className="bg-gradient-to-r from-accent to-[#0d9488] bg-clip-text text-transparent">shipping</span> today?
         </h1>
         <ol className="mx-auto mt-6 flex max-w-xl flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted">
           {JOURNEY.map((s, i) => (
@@ -133,7 +133,7 @@ export function HomePage() {
             {list.map((r) => (
               <li key={r.id}>
                 <Link to={`/repo/${r.owner}/${r.name}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-accent-soft/40">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#9b5cf6] text-sm font-semibold uppercase text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#0d9488] text-sm font-semibold uppercase text-white">
                     {r.name.slice(0, 1)}
                   </span>
                   <div className="min-w-0 flex-1">

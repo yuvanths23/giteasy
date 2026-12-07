@@ -4,17 +4,18 @@
 
 @layer base {
   :root {
-    --bg: 246 246 251;
+    /* Git-easy brand: navy #0a1f32 and green #059669 / #34d399, taken from the logo */
+    --bg: 245 248 250;
     --surface: 255 255 255;
-    --surface-2: 242 242 248;
-    --border: 229 229 238;
-    --border-strong: 208 212 221;
-    --fg: 17 20 28;
-    --muted: 92 99 115;
-    --subtle: 140 147 162;
-    --accent: 91 76 240;
+    --surface-2: 239 244 247;
+    --border: 222 229 235;
+    --border-strong: 199 209 218;
+    --fg: 10 31 50;
+    --muted: 77 96 117;
+    --subtle: 127 144 162;
+    --accent: 5 150 105;
     --accent-fg: 255 255 255;
-    --accent-soft: 239 237 255;
+    --accent-soft: 222 246 236;
     --added: 22 133 74;
     --added-soft: 230 246 236;
     --modified: 180 110 0;
@@ -27,17 +28,17 @@
   }
 
   .dark {
-    --bg: 13 15 20;
-    --surface: 21 24 31;
-    --surface-2: 28 32 41;
-    --border: 40 45 57;
-    --border-strong: 58 64 79;
-    --fg: 232 235 241;
-    --muted: 160 167 182;
-    --subtle: 112 119 135;
-    --accent: 152 141 255;
-    --accent-fg: 14 16 24;
-    --accent-soft: 34 36 66;
+    --bg: 7 20 33;
+    --surface: 11 29 46;
+    --surface-2: 17 38 59;
+    --border: 29 52 76;
+    --border-strong: 45 73 101;
+    --fg: 226 234 243;
+    --muted: 154 172 192;
+    --subtle: 104 126 150;
+    --accent: 52 211 153;
+    --accent-fg: 4 30 22;
+    --accent-soft: 13 52 48;
     --added: 74 200 120;
     --added-soft: 20 46 32;
     --modified: 235 175 70;

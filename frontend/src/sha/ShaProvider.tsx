@@ -80,7 +80,6 @@ export const useSha = () => {
 
 const STORE = 'giteasy.sha.chat'
 const OPEN = 'giteasy.sha.open'
-const SEEN = 'giteasy.sha.seen'
 let nextId = Date.now()
 
 const load = (): Msg[] => {
@@ -102,7 +101,6 @@ export function ShaProvider({ children }: { children: ReactNode }) {
   const [open, setOpenState] = useState(() => localStorage.getItem(OPEN) === '1')
   const [msgs, setMsgs] = useState<Msg[]>(load)
   const [typing, setTyping] = useState(false)
-  const [nudge, setNudge] = useState(false)
   const signedIn = Boolean(me.data)
   const firstName = (me.data?.user.name ?? me.data?.user.login ?? '').split(' ')[0]
 
@@ -110,18 +108,9 @@ export function ShaProvider({ children }: { children: ReactNode }) {
     sessionStorage.setItem(STORE, JSON.stringify(msgs.slice(-60)))
   }, [msgs])
 
-  // A gentle hello the first time someone visits.
-  useEffect(() => {
-    if (localStorage.getItem(SEEN)) return
-    const t = setTimeout(() => setNudge(true), 2500)
-    return () => clearTimeout(t)
-  }, [])
-
   const setOpen = useCallback((o: boolean) => {
     setOpenState(o)
-    setNudge(false)
     localStorage.setItem(OPEN, o ? '1' : '0')
-    localStorage.setItem(SEEN, '1')
   }, [])
 
   const push = (m: Omit<Msg, 'id'>) => setMsgs((ms) => [...ms, { ...m, id: nextId++ }])
@@ -303,7 +292,6 @@ export function ShaProvider({ children }: { children: ReactNode }) {
         typing={typing}
         page={where.page}
         firstName={firstName}
-        nudge={nudge}
         onAsk={ask}
         onAction={go}
         onReset={() => setMsgs([])}
@@ -336,7 +324,6 @@ function ShaPanel({
   typing,
   page,
   firstName,
-  nudge,
   onAsk,
   onAction,
   onReset,
@@ -347,7 +334,6 @@ function ShaPanel({
   typing: boolean
   page: ShaPage
   firstName: string
-  nudge: boolean
   onAsk: (q: string, topicId?: string) => void
   onAction: (a: ShaAction) => void
   onReset: () => void
@@ -386,12 +372,23 @@ function ShaPanel({
     setInput('')
   }
 
+  // The question box grows with the text (up to a few lines) instead of scrolling inside.
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`
+    el.style.overflowY = el.scrollHeight > 128 ? 'auto' : 'hidden'
+  }, [input, open])
+
+  const [hover, setHover] = useState(false)
+
   return (
     <>
       {/* Launcher */}
       {!open && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-end gap-3">
-          {nudge && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-end gap-3" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+          {hover && (
             <button
               onClick={() => setOpen(true)}
               className="mb-2 max-w-[220px] animate-slide-up rounded-2xl rounded-br-md border border-border bg-surface px-4 py-3 text-left text-sm shadow-pop"
@@ -525,8 +522,8 @@ function ShaPanel({
                   send()
                 }
               }}
-              placeholder="Ask anything… e.g. “how do I upload my folder?”"
-              className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm outline-none placeholder:text-subtle"
+              placeholder="Ask Sha a question…"
+              className="max-h-32 min-h-[40px] flex-1 resize-none overflow-hidden bg-transparent px-2.5 py-2.5 text-sm leading-5 outline-none placeholder:text-subtle"
               aria-label="Your question for Sha"
             />
             <button

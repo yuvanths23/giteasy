@@ -545,7 +545,7 @@ export function FeaturePage() {
           onDiscardAll={() => setConfirmDiscard(true)}
         />
       ) : tab === 'pr' ? (
-        <PullRequestView feature={feature} onGoToFiles={() => setTab('upload')} />
+        <PullRequestView feature={feature} onGoToFiles={() => setTab('upload')} onBack={() => setTab(changeCount > 0 ? 'review' : 'upload')} />
       ) : (
         <HistoryView feature={feature} />
       )}

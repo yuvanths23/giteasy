@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, CheckCircle2, CloudUpload, FileSearch, FolderTree, MessageCircleHeart, Send, Sparkles } from 'lucide-react'
+import { AlertCircle, CheckCircle2, CloudUpload, FileSearch, FolderTree, MessageCircleHeart, Send } from 'lucide-react'
 import { Logo } from '@/components/AppShell'
 import { Button, Callout, Spinner } from '@/components/ui'
 import { api } from '@/lib/api'
@@ -24,8 +24,7 @@ const GitHubMark = () => (
 )
 
 const features = [
-  { icon: Sparkles, title: 'Start a feature in seconds', text: 'Pick the project and a name. Your feature branch is created the way your team expects.' },
-  { icon: FolderTree, title: 'An upload box for every folder', text: 'Widget, docs, Deluge callback… choose the folder and it lands in the right place. Zips are unpacked.' },
+  { icon: FolderTree, title: 'An upload box for every folder', text: 'Choose a folder and it lands in the right place. Zips are unpacked.' },
   { icon: FileSearch, title: 'Check before you save', text: 'See exactly what is new, updated or removed, line by line.' },
   { icon: CloudUpload, title: 'Save to GitHub in one click', text: 'No commands to type and nothing to install.' },
   { icon: Send, title: 'Ask teammates to review', text: 'Pick reviewers from the repository’s collaborators and follow the review status.' },
@@ -58,9 +57,9 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-full lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-full lg:h-full lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
       {/* Left: product story */}
-      <section className="relative hidden overflow-hidden border-r border-border bg-surface lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <section className="relative hidden overflow-hidden border-r border-border bg-surface lg:flex lg:flex-col lg:px-12 lg:py-10">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.5] dark:opacity-30"
           style={{
@@ -69,17 +68,17 @@ export function LoginPage() {
           }}
         />
         <Logo className="relative" size="lg" />
-        <div className="relative max-w-lg">
+        <div className="relative my-auto max-w-lg py-6">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">
             Ship your extension,
             <br />
-            <span className="bg-gradient-to-r from-accent to-[#9b5cf6] bg-clip-text text-transparent">not Git commands.</span>
+            <span className="bg-gradient-to-r from-accent to-[#0d9488] bg-clip-text text-transparent">not Git commands.</span>
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-muted">
             Choose a repository, start a feature, drop in your folders and send it for review, all in one simple
-            guided screen that follows your team&apos;s branch rules.
+            guided screen.
           </p>
-          <ul className="mt-10 space-y-5">
+          <ul className="mt-8 space-y-5">
             {features.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2 text-accent">
@@ -93,11 +92,10 @@ export function LoginPage() {
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-subtle">No database: everything lives in Git. Reviews are never bypassed.</p>
       </section>
 
       {/* Right: sign in */}
-      <section className="flex items-center justify-center px-4 py-12 sm:px-8">
+      <section className="flex items-center justify-center overflow-y-auto px-4 py-12 sm:px-8">
         <div className="w-full max-w-sm">
           <Logo className="mb-10 lg:hidden" />
           <h2 className="text-2xl font-semibold tracking-tight">Sign in</h2>

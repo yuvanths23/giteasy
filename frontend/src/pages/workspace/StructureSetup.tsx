@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, FolderTree, GripVertical, HardDrive, Plus, Trash2, Users } from 'lucide-react'
+import { ArrowLeft, Check, FolderTree, GripVertical, HardDrive, Plus, Trash2, Users } from 'lucide-react'
 import type { ExtensionStructure, StructureFolder } from '@shared/types'
 import { STRUCTURE_FILE, STRUCTURE_PRESETS, folderIdFromLabel, validateStructure } from '@shared/structure'
 import { normalizeRepoPath } from '@shared/rules'
@@ -49,11 +49,14 @@ export function StructureSetup({
   onDone,
   busy,
   doneLabel = 'Use this structure',
+  onBack,
 }: {
   initial?: ExtensionStructure | null
   onDone: (s: ExtensionStructure, target: StructureSaveTarget) => void
   busy?: boolean
   doneLabel?: string
+  /** shows a Back button next to the done button */
+  onBack?: () => void
 }) {
   const [preset, setPreset] = useState(initial ? 'custom' : STRUCTURE_PRESETS[0].id)
   const start = initial ?? STRUCTURE_PRESETS[0].structure
@@ -248,6 +251,11 @@ export function StructureSetup({
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         {error && <p className="mr-auto text-xs text-deleted">{error}</p>}
+        {onBack && (
+          <Button variant="secondary" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
+            Back
+          </Button>
+        )}
         <Button variant="primary" size="lg" disabled={Boolean(error)} loading={busy} onClick={() => onDone(structure, target)}>
           {doneLabel}
         </Button>

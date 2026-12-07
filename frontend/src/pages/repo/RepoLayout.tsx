@@ -70,7 +70,7 @@ export function RepoLayout() {
       <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/50 md:flex">
         <div className="border-b border-border p-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#9b5cf6] text-base font-semibold uppercase text-white">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#0d9488] text-base font-semibold uppercase text-white">
               {repo.slice(0, 1)}
             </span>
             <div className="min-w-0">

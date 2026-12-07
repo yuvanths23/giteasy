@@ -5,7 +5,7 @@ export function ShaAvatar({ size = 32, className, blink }: { size?: number; clas
   return (
     <span
       className={cn('relative inline-flex shrink-0 items-center justify-center rounded-full shadow-sm', className)}
-      style={{ width: size, height: size, background: 'linear-gradient(135deg, rgb(var(--accent)) 0%, #9b5cf6 55%, #ec4899 100%)' }}
+      style={{ width: size, height: size, background: 'linear-gradient(135deg, #34d399 0%, #059669 55%, #0f4c5c 100%)' }}
       aria-hidden
     >
       <svg viewBox="0 0 32 32" width={size * 0.72} height={size * 0.72} fill="none">

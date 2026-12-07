@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CloudUpload, Lock, Wand2 } from 'lucide-react'
+import { ArrowLeft, CloudUpload, Lock, Wand2 } from 'lucide-react'
 import { commitSubjectHint, slugifyFeatureName, validateCommitMessage } from '@shared/rules'
 import type { CommitRequestManifest, CommitResult } from '@shared/types'
 import { Button, Callout, Term } from '@/components/ui'
@@ -17,6 +17,8 @@ interface Props {
   isProtected: boolean
   onCommitted: (result: CommitResult, paths: string[]) => void
   onError: (err: ApiError) => void
+  /** shows a Back button next to Save */
+  onBack?: () => void
 }
 
 /** Friendly names for conventional-commit types. */
@@ -41,7 +43,7 @@ function suggestSummary(changes: StagedChange[]): string {
   return [describe('add', added), describe('update', modified), describe('remove', deleted)].filter(Boolean).join(', ')
 }
 
-export function CommitForm({ feature, project, selected, headSha, isProtected, onCommitted, onError }: Props) {
+export function CommitForm({ feature, project, selected, headSha, isProtected, onCommitted, onError, onBack }: Props) {
   const [mode, setMode] = useState<'simple' | 'free'>('simple')
   const [type, setType] = useState<string>('feat')
   const scope = slugifyFeatureName(project || feature.featureName)
@@ -179,10 +181,16 @@ export function CommitForm({ feature, project, selected, headSha, isProtected, o
         </Callout>
       )}
 
+      <div className="mt-3 flex gap-2">
+      {onBack && (
+        <Button variant="secondary" size="lg" className="shrink-0" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack} disabled={busy}>
+          Back
+        </Button>
+      )}
       <Button
         variant="primary"
         size="lg"
-        className="relative mt-3 w-full overflow-hidden"
+        className="relative min-w-0 flex-1 overflow-hidden"
         disabled={selected.length === 0 || isProtected || !headSha}
         loading={busy}
         icon={!busy && <CloudUpload className="h-[18px] w-[18px]" />}
@@ -201,6 +209,7 @@ export function CommitForm({ feature, project, selected, headSha, isProtected, o
               : `Save ${pluralize(selected.length, 'file')} to GitHub`}
         </span>
       </Button>
+      </div>
       <p className="mt-2 text-center text-[11px] text-subtle">
         <Term tip={GLOSSARY.save}>Commits and pushes</Term> to <code className="mono">{feature.branch}</code> only · Ctrl/⌘ + Enter
       </p>

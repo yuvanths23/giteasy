@@ -6,6 +6,7 @@ import type { ExtensionStructure } from '@shared/types'
 import { buildFeatureBranchName, isProtectedBranch, validateBranchName } from '@shared/rules'
 import { folderPath, listProjects, projectSlug } from '@shared/structure'
 import { BranchPill, Button, Callout, Skeleton, Term } from '@/components/ui'
+import { Select } from '@/components/Select'
 import { useToast } from '@/components/Toaster'
 import { api, ApiError } from '@/lib/api'
 import { folderStyle } from '@/lib/folderStyle'
@@ -151,7 +152,7 @@ export function NewFeaturePage() {
     <div className="flex flex-1 flex-col">
       {/* Progress */}
       <div className="h-1 w-full bg-surface-2">
-        <div className="h-full bg-gradient-to-r from-accent to-[#9b5cf6] transition-all duration-500" style={{ width: `${progress}%` }} />
+        <div className="h-full bg-gradient-to-r from-accent to-[#0d9488] transition-all duration-500" style={{ width: `${progress}%` }} />
       </div>
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8 sm:px-6">
@@ -204,14 +205,17 @@ export function NewFeaturePage() {
                 </Callout>
               ) : (
                 <div className="space-y-4">
-                  <select className="input h-14 rounded-2xl text-base" value={base} onChange={(e) => setBase(e.target.value)} aria-label="Starting branch">
-                    {branches.data?.branches.map((b) => (
-                      <option key={b.name} value={b.name}>
-                        {b.name}
-                        {b.name === config.data?.defaultBaseBranch ? '  (recommended)' : ''}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    size="lg"
+                    value={base}
+                    onChange={setBase}
+                    aria-label="Starting branch"
+                    options={(branches.data?.branches ?? []).map((b) => ({
+                      value: b.name,
+                      label: b.name,
+                      hint: b.name === config.data?.defaultBaseBranch ? 'recommended' : undefined,
+                    }))}
+                  />
                   <BranchStory base={base} feature={`${prefix}your-feature`} />
                   {baseSha && (
                     <p className="text-xs text-subtle">
@@ -234,6 +238,7 @@ export function NewFeaturePage() {
                 <StructureSetup
                   initial={pending?.s}
                   doneLabel="Continue"
+                  onBack={back}
                   onDone={(s, target) => {
                     setPending({ s, target })
                     next()
@@ -345,16 +350,18 @@ export function NewFeaturePage() {
           )}
         </div>
 
-        {/* Navigation */}
+        {/* Navigation: Back sits right next to the next step */}
         {step !== 'structure' && (
-          <div className="flex items-center justify-between border-t border-border pt-6">
-            {stepIndex > 0 ? (
-              <Button variant="ghost" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={back}>
-                Back
-              </Button>
-            ) : (
-              <span />
-            )}
+          <div className="flex items-center justify-end gap-3 border-t border-border pt-6">
+            <Button
+              variant="secondary"
+              size="lg"
+              className="h-12 px-5 text-base"
+              icon={<ArrowLeft className="h-4 w-4" />}
+              onClick={() => (stepIndex > 0 ? back() : navigate(`/repo/${owner}/${repo}`))}
+            >
+              Back
+            </Button>
             {step === 'name' ? (
               <Button
                 variant="primary"
@@ -378,13 +385,6 @@ export function NewFeaturePage() {
                 Continue <ArrowRight className="h-4 w-4" />
               </Button>
             )}
-          </div>
-        )}
-        {step === 'structure' && stepIndex > 0 && (
-          <div className="border-t border-border pt-6">
-            <Button variant="ghost" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={back}>
-              Back
-            </Button>
           </div>
         )}
       </div>

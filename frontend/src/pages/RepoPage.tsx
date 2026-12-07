@@ -121,7 +121,7 @@ export function RepoPage() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Link
             to={`/repo/${owner}/${repo}/new`}
-            className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-accent to-[#7c4dff] p-5 text-white shadow-pop transition hover:-translate-y-0.5"
+            className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#059669] to-[#0f766e] p-5 text-white shadow-pop transition hover:-translate-y-0.5"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20">
               <Plus className="h-5 w-5" />
