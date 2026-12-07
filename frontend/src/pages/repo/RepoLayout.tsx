@@ -1,5 +1,6 @@
+import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useParams, Link } from 'react-router-dom'
-import { ArrowLeftRight, ArrowRight, BookOpen, GitBranch, GitPullRequest, LayoutDashboard, LifeBuoy, Lock, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, BookOpen, ChevronDown, GitBranch, GitPullRequest, LayoutDashboard, LifeBuoy, Lock, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
 import { useBranches, useConfig, useFeatures, usePulls } from '@/lib/queries'
 import { featureStatus } from '@/lib/status'
 import { cn } from '@/lib/utils'
@@ -32,6 +33,34 @@ function SideLink({ to, label, icon: Icon, end, badge, active }: Item & { active
   )
 }
 
+/** A rail section that opens and closes when its title is clicked; the choice is remembered. */
+function Collapsible({ id, title, count, active, children }: { id: string; title: string; count?: number; active?: boolean; children: ReactNode }) {
+  const key = `gewm.rail.${id}`
+  const [open, setOpen] = useState(() => localStorage.getItem(key) === '1')
+  const toggle = (v: boolean) => {
+    setOpen(v)
+    localStorage.setItem(key, v ? '1' : '0')
+  }
+  // Opening a page inside the section shows the section
+  useEffect(() => {
+    if (active) setOpen(true)
+  }, [active])
+  return (
+    <div className="space-y-0.5">
+      <button
+        onClick={() => toggle(!open)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-subtle transition-colors hover:bg-surface-2 hover:text-fg"
+      >
+        <span className="flex-1 text-left">{title}</span>
+        {count ? <span className="rounded-full bg-surface-2 px-1.5 text-[10px] normal-case tracking-normal text-muted">{count}</span> : null}
+        <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', !open && '-rotate-90')} />
+      </button>
+      {open && <div className="animate-fade-in space-y-0.5">{children}</div>}
+    </div>
+  )
+}
+
 /**
  * Inside a repository: a project-management style workspace with a left menu
  * (overview, new feature, upload, branches & history, reviews, my features).
@@ -46,10 +75,11 @@ export function RepoLayout() {
   const base = `/repo/${owner}/${repo}`
   const prefix = config.data?.branchPrefix ?? 'feature-'
   const openReviews = pulls.data?.filter((p) => p.state === 'open').length ?? 0
-  const mine = (features.data ?? []).filter((f) => f.mine && featureStatus(f.pull).stage !== 'done').slice(0, 6)
+  const mine = (features.data ?? []).filter((f) => f.mine && featureStatus(f.pull).stage !== 'done').slice(0, 15)
   const inFeature = location.pathname.startsWith(`${base}/feature/`)
   const currentBranch = inFeature ? decodeURIComponent(location.pathname.slice(`${base}/feature/`.length)) : null
   const meta = branches.data?.repo
+  const inHelp = location.pathname === `${base}/guide` || location.pathname === `${base}/help`
 
   const main: Item[] = [
     { to: base, label: 'Overview', icon: LayoutDashboard, end: true },
@@ -68,7 +98,7 @@ export function RepoLayout() {
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       {/* Left pane */}
-      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/50 md:flex">
+      <aside className="hidden w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/50 md:flex">
         <div className="border-b border-border p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#0d9488] text-base font-semibold uppercase text-white">
@@ -76,9 +106,9 @@ export function RepoLayout() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-xs text-muted">{owner}</p>
-              <p className="flex items-center gap-1 truncate font-semibold">
+              <p className="break-words font-semibold leading-snug" title={`${owner}/${repo}`}>
                 {repo}
-                {meta?.private && <Lock className="h-3 w-3 text-subtle" />}
+                {meta?.private && <Lock className="ml-1 inline h-3 w-3 align-baseline text-subtle" />}
               </p>
             </div>
           </div>
@@ -100,14 +130,7 @@ export function RepoLayout() {
               <SideLink key={i.to} {...i} />
             ))}
           </div>
-          <div className="space-y-0.5">
-            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">Help</p>
-            {help.map((i) => (
-              <SideLink key={i.to} {...i} />
-            ))}
-          </div>
-          <div className="space-y-0.5">
-            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">My features</p>
+          <Collapsible id="mine" title="My features" count={mine.length} active={Boolean(currentBranch && mine.some((f) => f.branch === currentBranch))}>
             {features.isLoading ? (
               <p className="px-3 py-1 text-xs text-subtle">Loading…</p>
             ) : mine.length === 0 ? (
@@ -132,28 +155,14 @@ export function RepoLayout() {
                 )
               })
             )}
-          </div>
+          </Collapsible>
+          <Collapsible id="help" title="Help" active={inHelp}>
+            {help.map((i) => (
+              <SideLink key={i.to} {...i} />
+            ))}
+          </Collapsible>
         </nav>
 
-        <div className="mt-auto p-3">
-          <Link
-            to={`${base}/guide`}
-            className="group block rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/10 to-transparent p-3.5 transition hover:border-accent/60"
-          >
-            <span className="flex items-center gap-2 text-sm font-semibold">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-accent-fg">
-                <BookOpen className="h-4 w-4" />
-              </span>
-              User guide
-            </span>
-            <span className="mt-2 block text-xs leading-relaxed text-muted">
-              How to upload an extension, step by step, with pictures.
-            </span>
-            <span className="mt-2 flex items-center gap-1 text-xs font-medium text-accent">
-              Open the guide <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-        </div>
       </aside>
 
       {/* Mobile menu */}

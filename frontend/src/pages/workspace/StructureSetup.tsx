@@ -249,7 +249,7 @@ export function StructureSetup({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 pr-16">
         {onBack && (
           <Button variant="secondary" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
             Back

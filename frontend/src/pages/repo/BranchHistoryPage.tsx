@@ -42,7 +42,7 @@ export function BranchHistoryPage() {
   const authors = new Set(commits.data?.map((c) => c.authorLogin ?? c.authorName))
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-8">
+    <div className="w-full px-4 pb-16 pt-8 sm:px-8">
       <Link to={`/repo/${owner}/${repo}/branches`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
         <ArrowLeft className="h-4 w-4" /> All branches
       </Link>

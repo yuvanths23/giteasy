@@ -289,7 +289,7 @@ export function FeaturePage() {
 
   if (info.isLoading) {
     return (
-      <div className="mx-auto w-full max-w-6xl space-y-4 p-6">
+      <div className="w-full space-y-4 p-6">
         <Skeleton className="h-24 rounded-2xl" />
         <Skeleton className="h-[55vh] rounded-2xl" />
       </div>
@@ -449,7 +449,7 @@ export function FeaturePage() {
       </div>
 
       {!info.data.branchExists ? (
-        <div className="mx-auto w-full max-w-3xl p-6">
+        <div className="w-full p-6">
           <Callout tone="warn" icon={<AlertTriangle />} title={`The branch ${branch} no longer exists`}>
             It was probably deleted after its review was merged. Start a new feature for your next piece of work.
           </Callout>
@@ -459,7 +459,7 @@ export function FeaturePage() {
           {(tree.error as Error).message}
         </Callout>
       ) : tree.isLoading || structureLoading ? (
-        <div className="mx-auto grid w-full max-w-6xl gap-4 p-6 md:grid-cols-3">
+        <div className="grid w-full gap-4 p-6 md:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-72 rounded-2xl" />
           ))}
@@ -467,7 +467,7 @@ export function FeaturePage() {
       ) : tab === 'upload' ? (
         !structure && !advanced ? (
           <div className="flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-4xl p-4 sm:p-6">
+            <div className="w-full p-4 sm:p-6">
               <div className="card p-5 sm:p-6">
                 <h2 className="text-lg font-semibold">Set up the folders for this repository</h2>
                 <p className="mt-1 text-sm text-muted">
@@ -488,7 +488,7 @@ export function FeaturePage() {
           </div>
         ) : needsProject && !advanced ? (
           <div className="flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-4xl p-4 sm:p-6">
+            <div className="w-full p-4 sm:p-6">
               <div className="card p-5 sm:p-6">
                 <h2 className="text-lg font-semibold">Which project is this feature for?</h2>
                 <p className="mb-5 mt-1 text-sm text-muted">Your uploads go into this project’s folders.</p>
@@ -553,7 +553,7 @@ export function FeaturePage() {
       {/* Ready-to-save bar */}
       {tab === 'upload' && changeCount > 0 && (
         <div className="sticky bottom-0 z-20 border-t border-border bg-surface/90 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 py-3 pl-4 pr-24 sm:pl-6">
+          <div className="flex items-center gap-3 py-3 pl-4 pr-24 sm:pl-6">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-modified-soft text-modified">
               <CloudUpload className="h-[18px] w-[18px]" />
             </span>

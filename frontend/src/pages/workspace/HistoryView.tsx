@@ -42,7 +42,7 @@ export function HistoryView({ feature }: { feature: FeatureCtx }) {
 
   if (history.isLoading) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-3 p-6">
+      <div className="w-full space-y-3 p-6">
         <Skeleton className="h-20" />
         <Skeleton className="h-64" />
       </div>
@@ -57,7 +57,7 @@ export function HistoryView({ feature }: { feature: FeatureCtx }) {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
+      <div className="w-full space-y-6 p-4 sm:p-6">
         {comparison && (
           <div className="card grid grid-cols-2 divide-x divide-border">
             <div className="p-4">

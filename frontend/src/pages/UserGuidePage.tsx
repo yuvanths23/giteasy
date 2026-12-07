@@ -160,7 +160,7 @@ export function UserGuidePage() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-8 sm:px-8">
+    <div className="w-full px-4 pb-20 pt-8 sm:px-8">
       <div className="lg:grid lg:grid-cols-[1fr_220px] lg:gap-10">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-medium text-accent">

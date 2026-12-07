@@ -164,7 +164,7 @@ export function AppShell({ user, provider, children }: { user: User; provider: '
         </div>
       )}
       <header className="z-30 shrink-0 border-b border-border bg-surface/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4 sm:px-6">
+        <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
           <Link to="/" aria-label="Home">
             <Logo />
           </Link>

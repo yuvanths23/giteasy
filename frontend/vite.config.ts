@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url'
 export default defineConfig({
   plugins: [react()],
   resolve: {
+    // Always one copy of React. On Windows the same package can be reached through
+    // "c:\" and "C:\" paths, which would otherwise bundle React twice and break hooks.
+    dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom', '@tanstack/react-query'],
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@shared': fileURLToPath(new URL('../shared/src', import.meta.url)),

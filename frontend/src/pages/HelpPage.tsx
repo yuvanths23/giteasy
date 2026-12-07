@@ -71,7 +71,7 @@ export function HelpPage() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+    <div className="w-full px-4 py-8 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight">Help: how it works</h1>
       <p className="mt-1.5 text-[15px] text-muted">
         Your team’s workflow (feature branch → review → {base}) without typing a single Git command.

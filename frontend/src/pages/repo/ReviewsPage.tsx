@@ -29,7 +29,7 @@ export function ReviewsPage() {
   const openCount = pulls.data?.filter((p) => p.state === 'open').length ?? 0
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-8 sm:px-8">
+    <div className="w-full px-4 pb-16 pt-8 sm:px-8">
       <h1 className="text-3xl font-semibold tracking-tight">Reviews</h1>
       <p className="mt-2 text-[15px] text-muted">
         Work waiting for a teammate’s check (<Term tip={GLOSSARY.review}>pull requests</Term>), and what was finished recently.

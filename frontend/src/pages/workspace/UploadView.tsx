@@ -186,7 +186,7 @@ export function UploadView({ structure, project, staging, busyDir, onIngest, onO
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="w-full px-4 py-8 sm:px-6 sm:py-12">
         <div className="mb-6">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Add your folders</h2>
           <p className="mt-1.5 text-[15px] text-muted">

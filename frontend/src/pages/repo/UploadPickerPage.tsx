@@ -30,7 +30,7 @@ export function UploadPickerPage() {
   }, [overview.data, q, login, prefix])
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-8">
+    <div className="w-full px-4 pb-16 pt-8 sm:px-8">
       <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
         <UploadCloud className="h-5 w-5" />
       </span>

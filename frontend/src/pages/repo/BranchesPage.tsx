@@ -28,7 +28,7 @@ export function BranchesPage() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-8">
+    <div className="w-full px-4 pb-16 pt-8 sm:px-8">
       <h1 className="text-3xl font-semibold tracking-tight">Branches & history</h1>
       <p className="mt-2 text-[15px] text-muted">Every branch, who saved to it last and when. Click a branch to see its full timeline.</p>
 

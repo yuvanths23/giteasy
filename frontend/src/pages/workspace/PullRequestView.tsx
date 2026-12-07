@@ -364,7 +364,7 @@ export function PullRequestView({ feature, onGoToFiles, onBack }: { feature: Fea
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-3xl p-4 sm:p-6">
+      <div className="w-full p-4 sm:p-6">
         {pull.isLoading ? (
           <Skeleton className="h-72" />
         ) : pull.isError ? (

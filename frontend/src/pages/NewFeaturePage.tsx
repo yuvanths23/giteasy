@@ -155,7 +155,7 @@ export function NewFeaturePage() {
         <div className="h-full bg-gradient-to-r from-accent to-[#0d9488] transition-all duration-500" style={{ width: `${progress}%` }} />
       </div>
 
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8 sm:px-6">
+      <div className="flex w-full flex-1 flex-col px-4 py-8 sm:px-8">
         <p className="text-sm text-muted">
           New feature in <span className="font-medium text-fg">{repo}</span> · Step {stepIndex + 1} of {steps.length}
         </p>
@@ -347,7 +347,7 @@ export function NewFeaturePage() {
 
         {/* Navigation: Back (or Cancel on the first step) on the left, the next step on the right */}
         {step !== 'structure' && (
-          <div className="flex items-center justify-between gap-3 border-t border-border pt-6">
+          <div className="flex items-center justify-between gap-3 border-t border-border pr-20 pt-6">
             {stepIndex > 0 ? (
               <Button variant="secondary" size="lg" className="h-12 px-5 text-base" icon={<ArrowLeft className="h-4 w-4" />} onClick={back}>
                 Back
