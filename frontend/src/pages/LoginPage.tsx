@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, CheckCircle2, CloudUpload, FileSearch, FolderTree, MessageCircleHeart, Send } from 'lucide-react'
+import { AlertCircle, CloudUpload, FileSearch, FolderTree, MessageCircleHeart, Send } from 'lucide-react'
 import { Logo } from '@/components/AppShell'
 import { Button, Callout, Spinner } from '@/components/ui'
 import { api } from '@/lib/api'
@@ -169,19 +169,6 @@ export function LoginPage() {
               </>
             )}
           </div>
-
-          <ul className="mt-10 space-y-2 border-t border-border pt-6 text-xs text-muted">
-            {[
-              'You sign in on GitHub itself. We never see or store your password.',
-              'Your access is kept in an encrypted cookie that scripts can’t read, and it is revoked when you sign out.',
-              'Every action runs with your own GitHub permissions.',
-            ].map((t) => (
-              <li key={t} className="flex gap-2">
-                <CheckCircle2 className="mt-px h-3.5 w-3.5 shrink-0 text-added" />
-                {t}
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     </div>
