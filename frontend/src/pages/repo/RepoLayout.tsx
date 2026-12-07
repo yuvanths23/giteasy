@@ -1,10 +1,8 @@
 import { NavLink, Outlet, useLocation, useParams, Link } from 'react-router-dom'
-import { ArrowLeftRight, GitBranch, GitPullRequest, LayoutDashboard, Lock, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, BookOpen, GitBranch, GitPullRequest, LayoutDashboard, LifeBuoy, Lock, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
 import { useBranches, useConfig, useFeatures, usePulls } from '@/lib/queries'
 import { featureStatus } from '@/lib/status'
 import { cn } from '@/lib/utils'
-import { useSha } from '@/sha/ShaProvider'
-import { ShaAvatar } from '@/sha/ShaAvatar'
 import { featureHref, humanizeBranch } from '../HomePage'
 
 interface Item {
@@ -45,7 +43,6 @@ export function RepoLayout() {
   const branches = useBranches(owner, repo)
   const features = useFeatures(owner, repo)
   const pulls = usePulls(owner, repo)
-  const sha = useSha()
   const base = `/repo/${owner}/${repo}`
   const prefix = config.data?.branchPrefix ?? 'feature-'
   const openReviews = pulls.data?.filter((p) => p.state === 'open').length ?? 0
@@ -62,6 +59,10 @@ export function RepoLayout() {
   const track: Item[] = [
     { to: `${base}/branches`, label: 'Branches & history', icon: GitBranch },
     { to: `${base}/reviews`, label: 'Reviews', icon: GitPullRequest, badge: openReviews },
+  ]
+  const help: Item[] = [
+    { to: `${base}/guide`, label: 'User guide', icon: BookOpen },
+    { to: `${base}/help`, label: 'Help & questions', icon: LifeBuoy },
   ]
 
   return (
@@ -100,6 +101,12 @@ export function RepoLayout() {
             ))}
           </div>
           <div className="space-y-0.5">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">Help</p>
+            {help.map((i) => (
+              <SideLink key={i.to} {...i} />
+            ))}
+          </div>
+          <div className="space-y-0.5">
             <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">My features</p>
             {features.isLoading ? (
               <p className="px-3 py-1 text-xs text-subtle">Loading…</p>
@@ -129,22 +136,29 @@ export function RepoLayout() {
         </nav>
 
         <div className="mt-auto p-3">
-          <button
-            onClick={() => sha.setOpen(true)}
-            className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-left shadow-card transition hover:border-accent/50"
+          <Link
+            to={`${base}/guide`}
+            className="group block rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/10 to-transparent p-3.5 transition hover:border-accent/60"
           >
-            <ShaAvatar size={36} />
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold">Ask Sha</span>
-              <span className="block truncate text-xs text-muted">Stuck? I’ll guide you.</span>
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-accent-fg">
+                <BookOpen className="h-4 w-4" />
+              </span>
+              User guide
             </span>
-          </button>
+            <span className="mt-2 block text-xs leading-relaxed text-muted">
+              How to upload an extension, step by step, with pictures.
+            </span>
+            <span className="mt-2 flex items-center gap-1 text-xs font-medium text-accent">
+              Open the guide <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            </span>
+          </Link>
         </div>
       </aside>
 
       {/* Mobile menu */}
       <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-surface/60 px-3 py-2 md:hidden">
-        {[...main, ...track].map(({ to, label, icon: Icon, end }) => (
+        {[...main, ...track, ...help].map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}

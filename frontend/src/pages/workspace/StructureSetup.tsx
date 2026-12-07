@@ -249,13 +249,14 @@ export function StructureSetup({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {error && <p className="mr-auto text-xs text-deleted">{error}</p>}
+      <div className="flex flex-wrap items-center gap-3">
         {onBack && (
           <Button variant="secondary" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
             Back
           </Button>
         )}
+        <span className="flex-1" />
+        {error && <p className="text-xs text-deleted">{error}</p>}
         <Button variant="primary" size="lg" disabled={Boolean(error)} loading={busy} onClick={() => onDone(structure, target)}>
           {doneLabel}
         </Button>

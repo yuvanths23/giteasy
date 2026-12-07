@@ -32,12 +32,13 @@ interface Where {
 function whereFrom(pathname: string, search: string): Where {
   if (pathname.startsWith('/login')) return { page: 'login' }
   if (pathname.startsWith('/activity')) return { page: 'activity' }
-  if (pathname.startsWith('/guide')) return { page: 'guide' }
+  if (pathname.startsWith('/guide') || pathname.startsWith('/help')) return { page: 'guide' }
   const m = pathname.match(/^\/repo\/([^/]+)\/([^/]+)(?:\/(.*))?$/)
   if (!m) return { page: 'home' }
   const [, owner, repo, rest = ''] = m
   const base = { owner, repo }
   if (rest === '') return { ...base, page: 'overview' }
+  if (rest === 'guide' || rest === 'help') return { ...base, page: 'guide' }
   if (rest === 'new') return { ...base, page: 'new' }
   if (rest === 'upload') return { ...base, page: 'upload-picker' }
   if (rest === 'reviews') return { ...base, page: 'reviews' }
@@ -275,7 +276,7 @@ export function ShaProvider({ children }: { children: ReactNode }) {
       branches: where.branch && a === 'branches' ? `${base}/branches/${encodeURIComponent(where.branch)}` : `${base}/branches`,
       reviews: `${base}/reviews`,
       activity: '/activity',
-      guide: '/guide',
+      guide: where.owner ? `${base}/guide` : '/guide',
     }
     navigate(to[a])
   }

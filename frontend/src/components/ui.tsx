@@ -1,4 +1,5 @@
-import { forwardRef, useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Loader2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -269,21 +270,73 @@ export function Checkbox({
  * Used to keep Git terms understandable for people who don't use Git daily.
  */
 export function Term({ children, tip, className }: { children: ReactNode; tip: ReactNode; className?: string }) {
+  const [open, setOpen] = useState(false)
+  const [pos, setPos] = useState<{ top: number; left: number; below: boolean; arrow: number } | null>(null)
+  const anchor = useRef<HTMLSpanElement>(null)
+  const bubble = useRef<HTMLSpanElement>(null)
+
+  // Shown in a layer above everything, so it is never cut off by the header or a scroll area.
+  // It sits above the word, or below it when there is no room above, and always stays on screen.
+  useLayoutEffect(() => {
+    if (!open) return setPos(null)
+    const place = () => {
+      const a = anchor.current?.getBoundingClientRect()
+      const b = bubble.current?.getBoundingClientRect()
+      if (!a || !b) return
+      const gap = 8
+      const header = 64
+      const below = a.top - b.height - gap < header && a.bottom + b.height + gap < window.innerHeight
+      const center = a.left + a.width / 2
+      const left = Math.min(Math.max(12, center - b.width / 2), window.innerWidth - b.width - 12)
+      setPos({ top: below ? a.bottom + gap : a.top - b.height - gap, left, below, arrow: center - left })
+    }
+    place()
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
+    return () => {
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+    }
+  }, [open])
+
   return (
     <span
+      ref={anchor}
       tabIndex={0}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
       className={cn(
-        'group/term relative inline cursor-help underline decoration-current/40 decoration-dotted underline-offset-[3px] outline-none',
+        'inline cursor-help underline decoration-current/40 decoration-dotted underline-offset-[3px] outline-none',
         className,
       )}
     >
       {children}
-      <span
-        role="tooltip"
-        className="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 w-64 -translate-x-1/2 rounded-xl bg-fg px-3 py-2.5 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-bg opacity-0 shadow-pop transition-all group-hover/term:visible group-hover/term:opacity-100 group-focus/term:visible group-focus/term:opacity-100"
-      >
-        {tip}
-      </span>
+      {open &&
+        createPortal(
+          <span
+            ref={bubble}
+            role="tooltip"
+            style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
+            className={cn(
+              'pointer-events-none fixed z-[80] block w-72 max-w-[calc(100vw-24px)] rounded-xl border border-border bg-surface px-3.5 py-3 text-left text-[13px] font-normal normal-case leading-relaxed tracking-normal text-fg shadow-pop transition-opacity',
+              pos ? 'opacity-100' : 'opacity-0',
+            )}
+          >
+            {pos && (
+              <span
+                className={cn(
+                  'absolute h-2.5 w-2.5 rotate-45 border-border bg-surface',
+                  pos.below ? '-top-[6px] border-l border-t' : '-bottom-[6px] border-b border-r',
+                )}
+                style={{ left: Math.min(Math.max(pos.arrow - 5, 12), 288 - 22) }}
+              />
+            )}
+            {tip}
+          </span>,
+          document.body,
+        )}
     </span>
   )
 }

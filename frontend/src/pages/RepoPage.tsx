@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight, ExternalLink, GitBranch, Plus, UploadCloud } from 'lucide-react'
+import { ArrowRight, GitBranch, Plus, UploadCloud } from 'lucide-react'
 import type { FeatureSummary } from '@shared/types'
 import { Avatar, Callout, Segmented, Skeleton, Term } from '@/components/ui'
 import { folderStyle } from '@/lib/folderStyle'
@@ -108,11 +108,6 @@ export function RepoPage() {
             )}
           </div>
         </div>
-        {meta && meta.htmlUrl !== '#' && (
-          <a href={meta.htmlUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm text-muted hover:text-accent">
-            <ExternalLink className="h-4 w-4" /> Open on GitHub
-          </a>
-        )}
       </div>
 
       {/* What do you want to do? */}
@@ -121,25 +116,29 @@ export function RepoPage() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Link
             to={`/repo/${owner}/${repo}/new`}
-            className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#059669] to-[#0f766e] p-5 text-white shadow-pop transition hover:-translate-y-0.5"
+            className="group flex items-center gap-3.5 rounded-xl bg-gradient-to-br from-[#059669] to-[#0f766e] px-4 py-3.5 text-white shadow-card transition hover:-translate-y-0.5"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20">
-              <Plus className="h-5 w-5" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/20">
+              <Plus className="h-[18px] w-[18px]" />
             </span>
-            <p className="mt-4 text-lg font-semibold">Start a new feature</p>
-            <p className="mt-1 text-sm text-white/80">Something new? You get a fresh branch of your own to work in.</p>
-            <ArrowRight className="absolute right-5 top-5 h-5 w-5 opacity-70 transition group-hover:translate-x-1" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold">Start a new feature</span>
+              <span className="block truncate text-[13px] text-white/80">A fresh branch of your own to work in</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 opacity-70 transition group-hover:translate-x-1" />
           </Link>
           <Link
             to={`/repo/${owner}/${repo}/upload`}
-            className="group relative rounded-2xl border border-border bg-surface p-5 shadow-card transition hover:-translate-y-0.5 hover:border-accent/50"
+            className="group flex items-center gap-3.5 rounded-xl border border-border bg-surface px-4 py-3.5 shadow-card transition hover:-translate-y-0.5 hover:border-accent/50"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
-              <UploadCloud className="h-5 w-5" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+              <UploadCloud className="h-[18px] w-[18px]" />
             </span>
-            <p className="mt-4 text-lg font-semibold">Upload to an existing branch</p>
-            <p className="mt-1 text-sm text-muted">Continuing earlier work or fixing review comments? Add to the same branch.</p>
-            <ArrowRight className="absolute right-5 top-5 h-5 w-5 text-subtle transition group-hover:translate-x-1 group-hover:text-accent" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold">Upload to an existing branch</span>
+              <span className="block truncate text-[13px] text-muted">Continue earlier work or fix review comments</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-subtle transition group-hover:translate-x-1 group-hover:text-accent" />
           </Link>
         </div>
       </section>

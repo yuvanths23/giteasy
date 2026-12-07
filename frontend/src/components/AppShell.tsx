@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { Activity, FolderGit2, LifeBuoy, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { Link, NavLink, useMatch } from 'react-router-dom'
+import { Activity, BookOpen, ExternalLink, FolderGit2, LifeBuoy, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import type { User } from '@shared/types'
 import { useLogout } from '@/lib/queries'
 import { useTheme, type ThemePref } from '@/lib/theme'
@@ -21,7 +21,13 @@ export function Logo({ className, size = 'md' }: { className?: string; size?: 'm
 const nav = [
   { to: '/', label: 'Repositories', icon: FolderGit2, end: false },
   { to: '/activity', label: 'My activity', icon: Activity, end: true },
-  { to: '/guide', label: 'Help', icon: LifeBuoy, end: true },
+]
+
+/** On small screens there is no left rail, so the guide and help sit in the top menu there. */
+const mobileNav = [
+  ...nav,
+  { to: '/guide', label: 'User guide', icon: BookOpen, end: true },
+  { to: '/help', label: 'Help', icon: LifeBuoy, end: true },
 ]
 
 /** "Repositories" stays highlighted while inside a repository or feature. */
@@ -100,6 +106,23 @@ function UserMenu({ user, provider }: { user: User; provider: 'github' | 'demo' 
             <ThemeSwitch />
           </div>
           <div className="my-1 h-px bg-border" />
+          <Link
+            role="menuitem"
+            to="/guide"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+          >
+            <BookOpen className="h-4 w-4" /> User guide
+          </Link>
+          <Link
+            role="menuitem"
+            to="/help"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+          >
+            <LifeBuoy className="h-4 w-4" /> Help & questions
+          </Link>
+          <div className="my-1 h-px bg-border" />
           <button
             role="menuitem"
             onClick={() => logout.mutate()}
@@ -110,6 +133,25 @@ function UserMenu({ user, provider }: { user: User; provider: 'github' | 'demo' 
         </div>
       )}
     </div>
+  )
+}
+
+/** "Open on GitHub" for the repository you are in, shown next to your profile. */
+function RepoOnGitHub({ provider }: { provider: 'github' | 'demo' }) {
+  const m = useMatch('/repo/:owner/:repo/*')
+  if (!m || provider === 'demo') return null
+  const { owner = '', repo = '' } = m.params
+  return (
+    <a
+      href={`https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`}
+      target="_blank"
+      rel="noreferrer"
+      className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+      title={`Open ${owner}/${repo} on GitHub`}
+    >
+      <ExternalLink className="h-4 w-4" />
+      <span className="hidden lg:inline">Open on GitHub</span>
+    </a>
   )
 }
 
@@ -126,7 +168,7 @@ export function AppShell({ user, provider, children }: { user: User; provider: '
           <Link to="/" aria-label="Home">
             <Logo />
           </Link>
-          <nav className="ml-2 hidden items-center gap-0.5 md:flex">
+          <nav className="ml-auto hidden items-center gap-0.5 md:flex">
             {nav.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
@@ -146,12 +188,13 @@ export function AppShell({ user, provider, children }: { user: User; provider: '
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 md:ml-0 md:border-l md:border-border md:pl-3">
+            <RepoOnGitHub provider={provider} />
             <UserMenu user={user} provider={provider} />
           </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto border-t border-border px-3 py-1.5 md:hidden">
-          {nav.map(({ to, label, icon: Icon, end }) => (
+          {mobileNav.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}

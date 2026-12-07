@@ -331,16 +331,17 @@ function CreatePullForm({ feature: workspace, onBack }: { feature: FeatureCtx; o
             }}
           />}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
-            <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} className="accent-[rgb(var(--accent))]" />
-            Draft (not ready for review yet)
-          </label>
-          <div className="flex items-center gap-2">
-          {onBack && (
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
+          <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} className="accent-[rgb(var(--accent))]" />
+          Draft (not ready for review yet)
+        </label>
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+          {onBack ? (
             <Button variant="secondary" size="lg" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
               Back
             </Button>
+          ) : (
+            <span />
           )}
           <Button
             variant="success"
@@ -352,7 +353,6 @@ function CreatePullForm({ feature: workspace, onBack }: { feature: FeatureCtx; o
           >
             {draft ? 'Save as draft' : reviewers.length ? `Send to ${reviewers.length} reviewer${reviewers.length > 1 ? 's' : ''}` : 'Send for review'}
           </Button>
-          </div>
         </div>
       </div>
     </div>

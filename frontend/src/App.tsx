@@ -8,7 +8,8 @@ import { RepoPage } from './pages/RepoPage'
 import { NewFeaturePage } from './pages/NewFeaturePage'
 import { FeaturePage } from './pages/workspace/WorkspacePage'
 import { ActivityPage } from './pages/ActivityPage'
-import { GuidePage } from './pages/GuidePage'
+import { HelpPage } from './pages/HelpPage'
+import { UserGuidePage } from './pages/UserGuidePage'
 import { RepoLayout } from './pages/repo/RepoLayout'
 import { UploadPickerPage } from './pages/repo/UploadPickerPage'
 import { BranchesPage } from './pages/repo/BranchesPage'
@@ -49,9 +50,12 @@ export function App() {
             <Route path="branches/:branch" element={<BranchHistoryPage />} />
             <Route path="reviews" element={<ReviewsPage />} />
             <Route path="feature/:branch" element={<FeaturePage />} />
+            <Route path="guide" element={<UserGuidePage />} />
+            <Route path="help" element={<HelpPage />} />
           </Route>
           <Route path="/activity" element={<ActivityPage />} />
-          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/guide" element={<UserGuidePage />} />
+          <Route path="/help" element={<HelpPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

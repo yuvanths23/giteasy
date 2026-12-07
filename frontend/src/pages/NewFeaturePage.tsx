@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Folder, FolderPlus, Rocket, X } from 'lucide-react'
 import type { ExtensionStructure } from '@shared/types'
@@ -156,14 +156,9 @@ export function NewFeaturePage() {
       </div>
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8 sm:px-6">
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted">
-            New feature in <span className="font-medium text-fg">{repo}</span> · Step {stepIndex + 1} of {steps.length}
-          </span>
-          <Link to={`/repo/${owner}/${repo}`} className="flex items-center gap-1 text-muted hover:text-fg" aria-label="Cancel">
-            <X className="h-4 w-4" /> Cancel
-          </Link>
-        </div>
+        <p className="text-sm text-muted">
+          New feature in <span className="font-medium text-fg">{repo}</span> · Step {stepIndex + 1} of {steps.length}
+        </p>
 
         {answers.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
@@ -350,18 +345,24 @@ export function NewFeaturePage() {
           )}
         </div>
 
-        {/* Navigation: Back sits right next to the next step */}
+        {/* Navigation: Back (or Cancel on the first step) on the left, the next step on the right */}
         {step !== 'structure' && (
-          <div className="flex items-center justify-end gap-3 border-t border-border pt-6">
-            <Button
-              variant="secondary"
-              size="lg"
-              className="h-12 px-5 text-base"
-              icon={<ArrowLeft className="h-4 w-4" />}
-              onClick={() => (stepIndex > 0 ? back() : navigate(`/repo/${owner}/${repo}`))}
-            >
-              Back
-            </Button>
+          <div className="flex items-center justify-between gap-3 border-t border-border pt-6">
+            {stepIndex > 0 ? (
+              <Button variant="secondary" size="lg" className="h-12 px-5 text-base" icon={<ArrowLeft className="h-4 w-4" />} onClick={back}>
+                Back
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                size="lg"
+                className="h-12 px-5 text-base"
+                icon={<X className="h-4 w-4" />}
+                onClick={() => navigate(`/repo/${owner}/${repo}`)}
+              >
+                Cancel
+              </Button>
+            )}
             {step === 'name' ? (
               <Button
                 variant="primary"

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
+  BookOpen,
   CheckCircle2,
   CloudUpload,
   FileSearch,
@@ -15,7 +16,7 @@ import { Button } from '@/components/ui'
 import { GLOSSARY } from '@/lib/glossary'
 import { useConfig } from '@/lib/queries'
 
-export function GuidePage() {
+export function HelpPage() {
   const config = useConfig()
   const base = config.data?.defaultBaseBranch ?? 'release'
   const prefix = config.data?.branchPrefix ?? 'feature-'
@@ -71,10 +72,22 @@ export function GuidePage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight">How it works</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Help: how it works</h1>
       <p className="mt-1.5 text-[15px] text-muted">
         Your team’s workflow (feature branch → review → {base}) without typing a single Git command.
       </p>
+      <Link
+        to="../guide"
+        relative="path"
+        className="mt-5 flex items-center gap-3 rounded-xl border border-accent/30 bg-accent-soft px-4 py-3 text-sm transition hover:border-accent"
+      >
+        <BookOpen className="h-5 w-5 shrink-0 text-accent" />
+        <span className="flex-1">
+          <span className="font-medium text-fg">New here?</span>{' '}
+          <span className="text-muted">The user guide shows how to upload an extension, step by step, with pictures.</span>
+        </span>
+        <span className="font-medium text-accent">Open →</span>
+      </Link>
 
       <ol className="relative mt-8 space-y-6 before:absolute before:bottom-4 before:left-[19px] before:top-4 before:w-px before:bg-border">
         {steps.map((s, i) => (
