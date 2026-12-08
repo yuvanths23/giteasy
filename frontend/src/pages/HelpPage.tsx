@@ -171,7 +171,7 @@ export function HelpPage() {
       </section>
 
       <div className="mt-8 flex justify-center">
-        <Link to="/">
+        <Link to="/" state={{ pickRepo: true }}>
           <Button variant="primary" size="lg" icon={<FolderGit2 className="h-[18px] w-[18px]" />}>
             Choose a repository
           </Button>

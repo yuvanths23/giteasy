@@ -9,7 +9,7 @@ import { useBranchOverview, useBranches, useConfig, useFeatures, useMe, useRepoT
 import { featureStatus, firstLine, type FeatureStage } from '@/lib/status'
 import { useStructure } from '@/lib/useStructure'
 import { cn, timeAgo } from '@/lib/utils'
-import { featureHref, humanizeBranch } from './HomePage'
+import { featureHref, humanizeBranch } from '@/lib/links'
 
 const COLUMNS: { stage: FeatureStage; title: string; hint: string; bar: string }[] = [
   { stage: 'progress', title: 'In progress', hint: 'Being built', bar: 'bg-accent' },
@@ -113,7 +113,7 @@ export function RepoPage() {
       {/* What do you want to do? */}
       <section className="mt-8">
         <h2 className="text-lg font-semibold">What would you like to do?</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Link
             to={`/repo/${owner}/${repo}/new`}
             className="group flex items-center gap-3.5 rounded-xl bg-gradient-to-br from-[#059669] to-[#0f766e] px-4 py-3.5 text-white shadow-card transition hover:-translate-y-0.5"

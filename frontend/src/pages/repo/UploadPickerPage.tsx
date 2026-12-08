@@ -5,7 +5,7 @@ import { Avatar, Button, EmptyState, Skeleton } from '@/components/ui'
 import { useBranchOverview, useConfig, useMe } from '@/lib/queries'
 import { StatusText, firstLine } from '@/lib/status'
 import { timeAgo } from '@/lib/utils'
-import { featureHref, humanizeBranch } from '../HomePage'
+import { featureHref, humanizeBranch } from '@/lib/links'
 
 /** "Continue on a branch": pick an existing branch and upload into it. */
 export function UploadPickerPage() {

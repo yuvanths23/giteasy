@@ -55,3 +55,41 @@ export function saveLocalStructure(owner: string, repo: string, s: ExtensionStru
   if (s) localStorage.setItem(STRUCTURE_KEY(owner, repo), serializeStructure(s))
   else localStorage.removeItem(STRUCTURE_KEY(owner, repo))
 }
+
+// ---- Pinned repositories (home page) -------------------------------------------------
+
+const PINS_KEY = 'gewm:pins'
+
+/** Repositories the user pinned to the top of the home page, as "owner/name" (lower-case). */
+export function pinnedRepos(): string[] {
+  return read<string[]>(PINS_KEY, [])
+}
+
+/** Pin or unpin a repository; returns the new list. */
+export function togglePinnedRepo(fullName: string): string[] {
+  const key = fullName.toLowerCase()
+  const list = pinnedRepos()
+  const next = list.includes(key) ? list.filter((p) => p !== key) : [key, ...list].slice(0, 12)
+  localStorage.setItem(PINS_KEY, JSON.stringify(next))
+  return next
+}
+
+// ---- Repositories opened recently ---------------------------------------------------------
+
+const RECENT_REPOS_KEY = 'gewm:recent-repos'
+
+/** Repositories opened in this browser, newest first, as "owner/name". The first one is where "/" goes. */
+export function recentRepos(): string[] {
+  return read<string[]>(RECENT_REPOS_KEY, [])
+}
+
+export function rememberRepo(owner: string, repo: string) {
+  const name = `${owner}/${repo}`
+  const list = recentRepos().filter((r) => r.toLowerCase() !== name.toLowerCase())
+  localStorage.setItem(RECENT_REPOS_KEY, JSON.stringify([name, ...list].slice(0, 6)))
+}
+
+export function forgetRepo(owner: string, repo: string) {
+  const name = `${owner}/${repo}`.toLowerCase()
+  localStorage.setItem(RECENT_REPOS_KEY, JSON.stringify(recentRepos().filter((r) => r.toLowerCase() !== name)))
+}

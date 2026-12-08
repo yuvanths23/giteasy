@@ -14,6 +14,7 @@ import {
   type ShaPage,
 } from '@shared/sha'
 import { api } from '@/lib/api'
+import { openRepoPicker } from '@/lib/links'
 import { qk, repoApi, useMe } from '@/lib/queries'
 import { featureStatus, firstLine } from '@/lib/status'
 import { cn, timeAgo } from '@/lib/utils'
@@ -263,8 +264,14 @@ export function ShaProvider({ children }: { children: ReactNode }) {
   const go = (a: ShaAction) => {
     const needsRepo = ['overview', 'new', 'upload', 'branches', 'reviews'].includes(a)
     if (needsRepo && !where.repo) {
-      navigate('/')
-      push({ from: 'sha', text: 'First, **pick a repository** from the list. Then I can take you there.', source: 'guide' })
+      navigate('/', { state: { pickRepo: true } })
+      push({ from: 'sha', text: 'First, **pick a repository** at the top of the left menu. Then I can take you there.', source: 'guide' })
+      return
+    }
+    // Choosing a repository happens in the picker at the top of the left menu
+    if (a === 'home') {
+      if (where.repo) openRepoPicker()
+      else navigate('/', { state: { pickRepo: true } })
       return
     }
     const base = `/repo/${where.owner}/${where.repo}`

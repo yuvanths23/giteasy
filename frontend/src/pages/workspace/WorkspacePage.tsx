@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  ChevronRight,
   CloudUpload,
   ExternalLink,
   Folder,
@@ -37,7 +36,7 @@ import {
 } from '@/lib/queries'
 import { useStructure } from '@/lib/useStructure'
 import { cn, pluralize, shortSha } from '@/lib/utils'
-import { humanizeBranch } from '../HomePage'
+import { humanizeBranch } from '@/lib/links'
 import { ChangesView } from './ChangesView'
 import { expandArchives, stripSingleRoot, type CollectResult } from './dropfiles'
 import { buildTree } from './FileTree'
@@ -340,10 +339,6 @@ export function FeaturePage() {
       <div className="border-b border-border bg-surface/80 backdrop-blur">
         <div className="mx-auto w-full max-w-[1600px] px-4 pt-4 sm:px-6">
           <nav className="flex items-center gap-1 text-xs text-muted">
-            <Link to="/" className="hover:text-fg">
-              Repositories
-            </Link>
-            <ChevronRight className="h-3 w-3" />
             <Link to={`/repo/${owner}/${repo}`} className="hover:text-fg">
               {owner}/{repo}
             </Link>

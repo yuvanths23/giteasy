@@ -53,8 +53,8 @@ export function UserGuidePage() {
     {
       id: 'repository',
       title: 'Choose your repository',
-      body: 'You see every repository your GitHub account can use. Click the one your team keeps its extensions in. Use the search box if the list is long.',
-      shots: [{ src: '/guide/02-repositories.webp', alt: 'The list of repositories' }],
+      body: 'The repository you work in is shown at the top of the left menu. The first time, the list opens by itself. Click the name to see every repository your GitHub account can use, type part of a name to find it, and pick the one your team keeps its extensions in. Next time Git-easy opens it straight away. Click the star next to a repository to pin it to the top of the list.',
+      shots: [{ src: '/guide/02-repositories.webp', alt: 'The repository picker at the top of the left menu' }],
     },
     {
       id: 'start',
@@ -216,7 +216,7 @@ export function UserGuidePage() {
                 Help & questions
               </Button>
             </Link>
-            <Link to={inRepo ? `${inRepo}/new` : '/'}>
+            <Link to={inRepo ? `${inRepo}/new` : '/'} state={inRepo ? undefined : { pickRepo: true }}>
               <Button variant="primary">
                 {inRepo ? 'Start a new feature' : 'Choose a repository'} <ArrowRight className="h-4 w-4" />
               </Button>

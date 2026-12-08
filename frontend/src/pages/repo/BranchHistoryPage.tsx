@@ -6,7 +6,7 @@ import { Avatar, Badge, Button, EmptyState, Skeleton } from '@/components/ui'
 import { useBranchOverview, useCommits, useMe } from '@/lib/queries'
 import { StatusText, firstLine } from '@/lib/status'
 import { shortSha, timeAgo } from '@/lib/utils'
-import { featureHref } from '../HomePage'
+import { featureHref } from '@/lib/links'
 
 function dayLabel(iso: string) {
   const d = new Date(iso)

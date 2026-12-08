@@ -1,10 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useParams, Link } from 'react-router-dom'
-import { ArrowLeftRight, BookOpen, ChevronDown, GitBranch, GitPullRequest, LayoutDashboard, LifeBuoy, Lock, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChevronDown, GitBranch, GitPullRequest, LayoutDashboard, LifeBuoy, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
+import { RepoSwitcher } from '@/components/RepoSwitcher'
+import { ApiError } from '@/lib/api'
+import { forgetRepo, rememberRepo } from '@/lib/local'
 import { useBranches, useConfig, useFeatures, usePulls } from '@/lib/queries'
 import { featureStatus } from '@/lib/status'
 import { cn } from '@/lib/utils'
-import { featureHref, humanizeBranch } from '../HomePage'
+import { featureHref, humanizeBranch } from '@/lib/links'
 
 interface Item {
   to: string
@@ -78,7 +81,14 @@ export function RepoLayout() {
   const mine = (features.data ?? []).filter((f) => f.mine && featureStatus(f.pull).stage !== 'done').slice(0, 15)
   const inFeature = location.pathname.startsWith(`${base}/feature/`)
   const currentBranch = inFeature ? decodeURIComponent(location.pathname.slice(`${base}/feature/`.length)) : null
-  const meta = branches.data?.repo
+  // Arriving from "/" with no repository remembered yet: show the picker straight away
+  const pickRepo = Boolean((location.state as { pickRepo?: boolean } | null)?.pickRepo)
+
+  // "/" opens the repository used last; one that can't be opened any more is forgotten
+  useEffect(() => {
+    if (branches.data) rememberRepo(owner, repo)
+    else if (branches.error instanceof ApiError && branches.error.status === 404) forgetRepo(owner, repo)
+  }, [branches.data, branches.error, owner, repo])
   const inHelp = location.pathname === `${base}/guide` || location.pathname === `${base}/help`
 
   const main: Item[] = [
@@ -99,22 +109,9 @@ export function RepoLayout() {
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       {/* Left pane */}
       <aside className="hidden w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/50 md:flex">
-        <div className="border-b border-border p-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#0d9488] text-base font-semibold uppercase text-white">
-              {repo.slice(0, 1)}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-xs text-muted">{owner}</p>
-              <p className="break-words font-semibold leading-snug" title={`${owner}/${repo}`}>
-                {repo}
-                {meta?.private && <Lock className="ml-1 inline h-3 w-3 align-baseline text-subtle" />}
-              </p>
-            </div>
-          </div>
-          <Link to="/" className="mt-3 flex items-center gap-1.5 text-xs text-muted hover:text-accent">
-            <ArrowLeftRight className="h-3.5 w-3.5" /> Switch repository
-          </Link>
+        <div className="border-b border-border p-3">
+          <p className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-subtle">Repository</p>
+          <RepoSwitcher owner={owner} repo={repo} autoOpen={pickRepo} />
         </div>
 
         <nav className="space-y-5 p-3">
@@ -166,6 +163,9 @@ export function RepoLayout() {
       </aside>
 
       {/* Mobile menu */}
+      <div className="shrink-0 border-b border-border bg-surface/60 px-3 pt-3 md:hidden">
+        <RepoSwitcher owner={owner} repo={repo} autoOpen={pickRepo} />
+      </div>
       <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-surface/60 px-3 py-2 md:hidden">
         {[...main, ...track, ...help].map(({ to, label, icon: Icon, end }) => (
           <NavLink

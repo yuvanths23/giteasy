@@ -30,9 +30,15 @@ Open the site and click **Continue with GitHub**. The first time, GitHub asks yo
 
 ## 2. Choose your repository
 
-You see every repository your GitHub account can use. Click the one your team keeps its extensions in. If the list is long, use the search box.
+The repository you work in is shown at the top of the left menu. The first time, the list opens by itself.
 
-![The list of repositories](../frontend/public/guide/02-repositories.webp)
+1. Click the repository name (or press **Ctrl K**) to see every repository your GitHub account can use.
+2. Type part of a name to find it, and pick the one your team keeps its extensions in.
+3. Click the star next to a repository to pin it to the top of the list.
+
+Next time, Git-easy opens your last repository straight away.
+
+![The repository picker in the left menu](../frontend/public/guide/02-repositories.webp)
 
 ## 3. Start a new feature
 

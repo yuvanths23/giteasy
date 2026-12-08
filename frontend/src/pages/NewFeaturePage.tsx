@@ -16,7 +16,7 @@ import { qk, useBranches, useConfig, useRepoTree } from '@/lib/queries'
 import { useStructure } from '@/lib/useStructure'
 import { cn } from '@/lib/utils'
 import { StructureSetup, type StructureSaveTarget } from './workspace/StructureSetup'
-import { featureHref } from './HomePage'
+import { featureHref } from '@/lib/links'
 
 type StepKey = 'base' | 'structure' | 'project' | 'name'
 

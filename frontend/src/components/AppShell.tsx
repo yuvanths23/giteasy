@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useMatch } from 'react-router-dom'
-import { Activity, BookOpen, ExternalLink, FolderGit2, LifeBuoy, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { Activity, BookOpen, ExternalLink, LayoutDashboard, LifeBuoy, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import type { User } from '@shared/types'
 import { useLogout } from '@/lib/queries'
 import { useTheme, type ThemePref } from '@/lib/theme'
@@ -19,7 +19,7 @@ export function Logo({ className, size = 'md' }: { className?: string; size?: 'm
 }
 
 const nav = [
-  { to: '/', label: 'Repositories', icon: FolderGit2, end: false },
+  { to: '/', label: 'Workspace', icon: LayoutDashboard, end: false },
   { to: '/activity', label: 'My activity', icon: Activity, end: true },
 ]
 
@@ -30,7 +30,7 @@ const mobileNav = [
   { to: '/help', label: 'Help', icon: LifeBuoy, end: true },
 ]
 
-/** "Repositories" stays highlighted while inside a repository or feature. */
+/** "Workspace" stays highlighted while inside a repository or feature. */
 const isRepoArea = (path: string) => path === '/' || path.startsWith('/repo/')
 
 function ThemeSwitch() {

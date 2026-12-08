@@ -6,7 +6,7 @@ import { GLOSSARY } from '@/lib/glossary'
 import { useBranches, useMe, usePulls } from '@/lib/queries'
 import { featureStatus } from '@/lib/status'
 import { cn, timeAgo } from '@/lib/utils'
-import { featureHref } from '../HomePage'
+import { featureHref } from '@/lib/links'
 
 /** Every review (pull request) in the repository and where it stands. */
 export function ReviewsPage() {
