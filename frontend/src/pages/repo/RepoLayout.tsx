@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useParams, Link } from 'react-router-dom'
 import { BookOpen, ChevronDown, GitBranch, GitPullRequest, LayoutDashboard, LifeBuoy, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
+import { RepoRailSection } from '@/components/RepoRail'
 import { RepoSwitcher } from '@/components/RepoSwitcher'
 import { ApiError } from '@/lib/api'
 import { forgetRepo, rememberRepo } from '@/lib/local'
@@ -109,12 +110,10 @@ export function RepoLayout() {
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       {/* Left pane */}
       <aside className="hidden w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/50 md:flex">
-        <div className="border-b border-border p-3">
-          <p className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-subtle">Repository</p>
-          <RepoSwitcher owner={owner} repo={repo} autoOpen={pickRepo} />
-        </div>
-
         <nav className="space-y-5 p-3">
+          <div className="border-b border-border pb-4">
+            <RepoRailSection owner={owner} repo={repo} autoOpen={pickRepo} />
+          </div>
           <div className="space-y-0.5">
             <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">Work</p>
             {main.map((i) => (

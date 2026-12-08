@@ -70,7 +70,7 @@ export const SHA_TOPICS: ShaTopic[] = [
     title: 'It’s my first time. Where do I start?',
     keywords: ['help', 'confused', 'dont understand', 'understand anything', 'overwhelmed', 'explain everything', 'no idea', 'first time', 'start', 'begin', 'beginner', 'new here', 'getting started', 'where do i start', 'how to use', 'how do i use', 'tutorial', 'guide me', 'help me start', 'onboarding'],
     answer:
-      'Welcome! Here’s the shortest path:\n1. **Pick your repository** at the top of the left menu. Type part of its name if the list is long.\n2. Click **Start a new feature**. Pick where it starts (usually `release`), pick the project and give it a name.\n3. On the **Upload** step, click **Choose folder** next to each folder and pick it from your computer.\n4. Click **Review & save**, look over the changes, write one line about what you did, and save.\n5. Open **Ask for review** and pick a teammate.\n\nThat’s it. I’ll be right here if anything looks confusing.',
+      'Welcome! Here’s the shortest path:\n1. **Pick your repository** under **Repositories** at the top of the left menu.\n2. Click **Start a new feature**. Pick where it starts (usually `release`), pick the project and give it a name.\n3. On the **Upload** step, click **Choose folder** next to each folder and pick it from your computer.\n4. Click **Review & save**, look over the changes, write one line about what you did, and save.\n5. Open **Ask for review** and pick a teammate.\n\nThat’s it. I’ll be right here if anything looks confusing.',
     actions: ['home', 'new'],
     next: ['what-is-branch', 'upload-folder', 'ask-review'],
     pages: ['home', 'overview'],
@@ -106,7 +106,7 @@ export const SHA_TOPICS: ShaTopic[] = [
     title: 'I can’t see my repository',
     keywords: ['cant see', 'can’t see', 'cannot see', 'missing repository', 'repo not showing', 'no repositories', 'not listed', 'where is my repo', 'repository missing', 'find repo', 'empty list'],
     answer:
-      'A few common reasons:\n- **No access yet.** Ask your team lead to add you to the repository on GitHub (Settings → Collaborators, or a team).\n- **It belongs to an organization** that hasn’t approved Git-easy yet. Ask me “organization approval”.\n- **It’s further down.** Open the repository picker at the top of the left menu and type part of its name.\n\nAfter access is granted, refresh the page or sign out and back in.',
+      'A few common reasons:\n- **No access yet.** Ask your team lead to add you to the repository on GitHub (Settings → Collaborators, or a team).\n- **It belongs to an organization** that hasn’t approved Git-easy yet. Ask me “organization approval”.\n- **It’s further down.** In **Repositories** at the top of the left menu, click **Show all**, or type part of its name in the box above the list.\n\nAfter access is granted, refresh the page or sign out and back in.',
     actions: ['home'],
     next: ['org-access', 'read-only'],
     pages: ['home'],
@@ -116,7 +116,7 @@ export const SHA_TOPICS: ShaTopic[] = [
     title: 'How do I switch to another repository?',
     keywords: ['switch repository', 'change repository', 'other repository', 'another repository', 'different repository', 'wrong repository'],
     answer:
-      'Click the repository name at the top of the left menu (or press **Ctrl K**), then pick the one you want. Type to search, and click the star to pin the ones you use most. Your work in the first repository stays safe in its branches.',
+      'Open **Repositories** at the top of the left menu (or press **Ctrl K**) and click the one you want. If the list is long, type part of its name in the box above it, and click the star next to a repository to pin it to the top. Your work in the first repository stays safe in its branches.',
     actions: ['home'],
     next: ['no-repos'],
   },
