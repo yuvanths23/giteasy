@@ -45,7 +45,8 @@ export function App() {
           <Route path="/repo/:owner/:repo" element={<RepoLayout />}>
             <Route index element={<RepoPage />} />
             <Route path="new" element={<NewFeaturePage />} />
-            <Route path="upload" element={<UploadPickerPage />} />
+            <Route path="upload" element={<UploadPickerPage key="add" />} />
+            <Route path="update" element={<UploadPickerPage mode="update" key="update" />} />
             <Route path="branches" element={<BranchesPage />} />
             <Route path="branches/:branch" element={<BranchHistoryPage />} />
             <Route path="reviews" element={<ReviewsPage />} />

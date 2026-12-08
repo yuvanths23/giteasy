@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { Check, FilePlus2, FolderOpen, FolderTree, UploadCloud } from 'lucide-react'
+import { AlertTriangle, Check, FilePlus2, FolderOpen, FolderTree, Info, Settings2, UploadCloud } from 'lucide-react'
 import type { ExtensionStructure, StructureFolder } from '@shared/types'
-import { folderPath } from '@shared/structure'
-import { Button, Spinner } from '@/components/ui'
+import { folderPath, projectRoot, structureMatches } from '@shared/structure'
+import { Button, Callout, Spinner } from '@/components/ui'
 import { folderStyle } from '@/lib/folderStyle'
 import { cn, pluralize } from '@/lib/utils'
 import { collectFromDrop, collectFromInput, dragHasFiles, type CollectResult } from './dropfiles'
@@ -23,6 +23,8 @@ interface Props {
   busyDir: string | null
   onIngest: (res: Promise<CollectResult> | CollectResult, dir: string, opts: IngestOptions) => void
   onOpenAdvanced: (dir: string) => void
+  onEditStructure: () => void
+  onChangeProject: () => void
 }
 
 function folderStats(staging: Staging, dir: string) {
@@ -120,13 +122,23 @@ function FolderRow({
                 (folder.hint ?? 'Empty · drop your folder here')
               )}
             </p>
-            <button
-              onClick={() => onOpenAdvanced(dir)}
-              className="mono mt-0.5 max-w-full truncate text-left text-[11.5px] text-subtle hover:text-accent"
-              title="Show this folder in the file browser"
-            >
-              {dir}/
-            </button>
+            <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
+              <button
+                onClick={() => onOpenAdvanced(dir)}
+                className="mono min-w-0 truncate text-left text-[11.5px] text-subtle hover:text-accent"
+                title="Show this folder in the file browser"
+              >
+                {dir}/
+              </button>
+              {!staging.index.dirs.has(dir) && (
+                <span
+                  className="shrink-0 rounded-full bg-warn-soft px-1.5 text-[10.5px] font-medium text-warn"
+                  title="This folder isn’t on the branch yet. Uploading creates it."
+                >
+                  new folder
+                </span>
+              )}
+            </span>
           </div>
         </div>
 
@@ -178,8 +190,14 @@ function FolderRow({
   )
 }
 
-export function UploadView({ structure, project, staging, busyDir, onIngest, onOpenAdvanced }: Props) {
+export function UploadView({ structure, project, staging, busyDir, onIngest, onOpenAdvanced, onEditStructure, onChangeProject }: Props) {
   const dirs = structure.folders.map((f) => folderPath(structure, project, f))
+  const branchDirs = staging.index.dirs
+  // The structure doesn't describe this repository at all: uploads would never update existing files
+  const mismatch = branchDirs.size > 0 && structureMatches(structure, branchDirs) === 0
+  // A project with none of its folders yet (fine for a brand-new project)
+  const allNew = dirs.every((d) => !branchDirs.has(d))
+  const root = projectRoot(structure, project)
   const readyCount = dirs.filter((d) => folderStats(staging, d).staged > 0).length
   const total = structure.folders.length
   const pct = (readyCount / total) * 100
@@ -201,6 +219,35 @@ export function UploadView({ structure, project, staging, busyDir, onIngest, onO
             </span>
           </div>
         </div>
+
+        {mismatch ? (
+          <Callout tone="warn" icon={<AlertTriangle />} className="mb-5" title="These folders don’t match this repository">
+            <p>
+              None of the folders below exist in the repository, so uploads would create new folders instead of updating your
+              files. Change the folder structure to match how the repository is organised.
+            </p>
+            <Button size="sm" variant="primary" className="mt-3" icon={<Settings2 className="h-3.5 w-3.5" />} onClick={onEditStructure}>
+              Fix the folder structure
+            </Button>
+          </Callout>
+        ) : (
+          allNew && (
+            <Callout tone="accent" icon={<Info />} className="mb-5">
+              {root ? (
+                <>
+                  <code className="mono">{root}/</code> {branchDirs.has(root) ? 'has none of these folders yet.' : 'is a new project.'}
+                </>
+              ) : (
+                'None of these folders exist yet.'
+              )}{' '}
+              Uploads create them. If your files already live in another project,{' '}
+              <button onClick={onChangeProject} className="font-medium text-accent hover:underline">
+                change the project
+              </button>{' '}
+              so they get updated instead.
+            </Callout>
+          )
+        )}
 
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
           {structure.folders.map((f, i) => (

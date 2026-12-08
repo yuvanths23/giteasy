@@ -1,14 +1,40 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight, Lock, Plus, Search, UploadCloud } from 'lucide-react'
+import { ArrowRight, FilePen, Lock, Plus, Search, UploadCloud } from 'lucide-react'
 import { Avatar, Button, EmptyState, Skeleton } from '@/components/ui'
 import { useBranchOverview, useConfig, useMe } from '@/lib/queries'
 import { StatusText, firstLine } from '@/lib/status'
-import { timeAgo } from '@/lib/utils'
+import { cn, timeAgo } from '@/lib/utils'
 import { featureHref, humanizeBranch } from '@/lib/links'
 
 /** "Continue on a branch": pick an existing branch and upload into it. */
-export function UploadPickerPage() {
+/** The two ways of changing an existing branch, kept clearly apart (like `git add` of new files vs. editing tracked ones). */
+const MODES = {
+  add: {
+    icon: UploadCloud,
+    tone: 'bg-accent-soft text-accent',
+    task: 'Upload new files',
+    title: 'Which branch should the new files go to?',
+    help: 'Pick the branch you worked on before. Next you add your files to its folders. Any open review updates automatically.',
+    go: 'Upload here',
+  },
+  update: {
+    icon: FilePen,
+    tone: 'bg-modified-soft text-modified',
+    task: 'Update existing files',
+    title: 'Which branch has the files you want to update?',
+    help: 'Pick the branch. Next you open the folder that holds the files and replace them with your new versions. Git keeps every old version in the history, and any open review updates automatically.',
+    go: 'Choose files',
+  },
+} as const
+
+/**
+ * Pick an existing branch, then either add new files to it ("upload") or
+ * replace files it already has ("update").
+ */
+export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) {
+  const update = mode === 'update'
+  const text = MODES[mode]
   const { owner = '', repo = '' } = useParams()
   const me = useMe()
   const config = useConfig()
@@ -31,12 +57,20 @@ export function UploadPickerPage() {
 
   return (
     <div className="w-full px-4 pb-16 pt-8 sm:px-8">
-      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-        <UploadCloud className="h-5 w-5" />
-      </span>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Which branch are you continuing?</h1>
-      <p className="mt-2 text-[15px] text-muted">
-        Pick the branch you worked on before. Your new upload is added to it, and any open review updates automatically.
+      <p className="flex items-center gap-2 text-sm font-medium text-muted">
+        <span className={cn('flex h-8 w-8 items-center justify-center rounded-xl', text.tone)}>
+          <text.icon className="h-4 w-4" />
+        </span>
+        {text.task}
+        <span className="text-subtle">· Step 1 of 2: choose the branch</span>
+      </p>
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">{text.title}</h1>
+      <p className="mt-2 max-w-3xl text-[15px] text-muted">{text.help}</p>
+      <p className="mt-2 text-sm text-subtle">
+        {update ? 'Adding brand-new files instead? ' : 'Changing files that are already on the branch? '}
+        <Link to={`/repo/${owner}/${repo}/${update ? 'upload' : 'update'}`} className="font-medium text-accent hover:underline">
+          {update ? 'Upload new files' : 'Update existing files'}
+        </Link>
       </p>
 
       <div className="relative mt-6">
@@ -71,7 +105,7 @@ export function UploadPickerPage() {
               return (
                 <li key={b.name}>
                   <Link
-                    to={featureHref(owner, repo, b.name, b.pull ? { base: b.pull.base } : undefined)}
+                    to={featureHref(owner, repo, b.name, { base: b.pull?.base, mode: update ? 'update' : null })}
                     className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-accent-soft/40"
                   >
                     <div className="min-w-0 flex-1">
@@ -93,7 +127,7 @@ export function UploadPickerPage() {
                       </p>
                     </div>
                     <span className="hidden shrink-0 items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg opacity-0 transition group-hover:opacity-100 sm:flex">
-                      Upload here <ArrowRight className="h-3.5 w-3.5" />
+                      {text.go} <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </Link>
                 </li>

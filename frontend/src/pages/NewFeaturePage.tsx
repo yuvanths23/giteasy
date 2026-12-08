@@ -236,6 +236,7 @@ export function NewFeaturePage() {
               ) : (
                 <StructureSetup
                   initial={pending?.s}
+                  dirs={dirs}
                   doneLabel="Continue"
                   onCancel={() => navigate(`/repo/${owner}/${repo}`)}
                   onDone={(s, target) => {

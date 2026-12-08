@@ -41,7 +41,7 @@ function whereFrom(pathname: string, search: string): Where {
   if (rest === '') return { ...base, page: 'overview' }
   if (rest === 'guide' || rest === 'help') return { ...base, page: 'guide' }
   if (rest === 'new') return { ...base, page: 'new' }
-  if (rest === 'upload') return { ...base, page: 'upload-picker' }
+  if (rest === 'upload' || rest === 'update') return { ...base, page: 'upload-picker' }
   if (rest === 'reviews') return { ...base, page: 'reviews' }
   if (rest === 'branches') return { ...base, page: 'branches' }
   if (rest.startsWith('branches/')) return { ...base, page: 'branch', branch: decodeURIComponent(rest.slice(9)) }
@@ -262,7 +262,7 @@ export function ShaProvider({ children }: { children: ReactNode }) {
   )
 
   const go = (a: ShaAction) => {
-    const needsRepo = ['overview', 'new', 'upload', 'branches', 'reviews'].includes(a)
+    const needsRepo = ['overview', 'new', 'upload', 'update', 'branches', 'reviews'].includes(a)
     if (needsRepo && !where.repo) {
       navigate('/', { state: { pickRepo: true } })
       push({ from: 'sha', text: 'First, **pick a repository** at the top of the left menu. Then I can take you there.', source: 'guide' })
@@ -280,6 +280,7 @@ export function ShaProvider({ children }: { children: ReactNode }) {
       overview: base,
       new: `${base}/new`,
       upload: `${base}/upload`,
+      update: `${base}/update`,
       branches: where.branch && a === 'branches' ? `${base}/branches/${encodeURIComponent(where.branch)}` : `${base}/branches`,
       reviews: `${base}/reviews`,
       activity: '/activity',

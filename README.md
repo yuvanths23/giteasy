@@ -11,7 +11,7 @@ A simple, guided web app for your team's extension Git workflow:
 
 **sign in with GitHub → choose a repository → start a new feature *or* continue on an existing branch → upload each folder into its own row → review & save → ask teammates for review**
 
-Inside a repository, a left menu works like a small project-management tool: **Overview** (a board of features: In progress, In review, Done), **Start a new feature**, **Upload to a branch**, **Branches & history** (every branch with who saved last and when, plus a full timeline), **Reviews**, **Help** (the user guide, plus questions and Git words explained), and *My features*. **Sha**, the built-in guide, is always one click away from the round button at the bottom right.
+Inside a repository, a left menu works like a small project-management tool: **Overview** (a board of features: In progress, In review, Done), **Start a new feature**, **Upload new files**, **Update existing files** (replace files a branch already has, folder by folder or one file at a time), **Branches & history** (every branch with who saved last and when, plus a full timeline), **Reviews**, **Help** (the user guide, plus questions and Git words explained), and *My features*. **Sha**, the built-in guide, is always one click away from the round button at the bottom right.
 
 **New users:** read the [user guide](docs/USER_GUIDE.md), a step-by-step walkthrough with screenshots of how to upload an extension. The same guide is in the app under **User guide** in the left menu.
 

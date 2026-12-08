@@ -13,6 +13,8 @@ describe('Sha knowledge base', () => {
   })
 
   it.each([
+    ['it is creating a new folder instead of replacing the files', 'update-existing'],
+    ['how do I update an existing file with the same name', 'update-existing'],
     ['how do I upload my folder?', 'upload-folder'],
     ['can i upload a zip file', 'zip'],
     ['what is a branch', 'what-is-branch'],

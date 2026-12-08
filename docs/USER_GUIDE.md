@@ -119,7 +119,9 @@ Click **Ask for review**, pick one or more reviewers, and click **Send**. Once t
 
 ## 11. Coming back later, or fixing review comments
 
-Click **Upload to a branch** in the left menu (or click your feature under **My features**), then choose your feature. Upload the corrected files and save again. The new save is added to the same review automatically, so you don't need to send it again.
+Click **Update existing files** in the left menu (or click your feature under **My features**), then choose your feature. Open the folder that holds the files, then drop your corrected folder or click **Replace** next to a single file. Each file shows **Will be updated**, so you can check before saving. The new save is added to the same review automatically, so you don't need to send it again.
+
+To add brand-new files to the branch instead, use **Upload new files**. The switch above the upload area moves between the two.
 
 ![Choosing an existing branch](../frontend/public/guide/13-upload-to-branch.webp)
 

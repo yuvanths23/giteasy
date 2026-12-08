@@ -1,7 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Check, FolderTree, GripVertical, HardDrive, Plus, Trash2, Users, X } from 'lucide-react'
+import { AlertTriangle, Check, FolderTree, GripVertical, HardDrive, Plus, Sparkles, Trash2, Users, X } from 'lucide-react'
 import type { ExtensionStructure, StructureFolder } from '@shared/types'
-import { STRUCTURE_FILE, STRUCTURE_PRESETS, folderIdFromLabel, validateStructure } from '@shared/structure'
+import {
+  STRUCTURE_FILE,
+  STRUCTURE_PRESETS,
+  detectStructure,
+  folderIdFromLabel,
+  structureMatches,
+  validateStructure,
+  type StructurePreset,
+} from '@shared/structure'
 import { normalizeRepoPath } from '@shared/rules'
 import { Button, Segmented } from '@/components/ui'
 import { folderStyle } from '@/lib/folderStyle'
@@ -50,16 +58,34 @@ export function StructureSetup({
   busy,
   doneLabel = 'Use this structure',
   onCancel,
+  dirs,
 }: {
   initial?: ExtensionStructure | null
+  /** every folder in the branch: used to suggest the layout the repository already has, and to warn on mismatches */
+  dirs?: string[]
   onDone: (s: ExtensionStructure, target: StructureSaveTarget) => void
   busy?: boolean
   doneLabel?: string
   /** shows a Cancel button after the done button */
   onCancel?: () => void
 }) {
-  const [preset, setPreset] = useState(initial ? 'custom' : STRUCTURE_PRESETS[0].id)
-  const start = initial ?? STRUCTURE_PRESETS[0].structure
+  // The layout this repository already uses, when it can be worked out from its folders
+  const detected = useMemo(() => (dirs ? detectStructure(dirs) : null), [dirs])
+  const presets: StructurePreset[] = useMemo(() => {
+    if (!detected) return STRUCTURE_PRESETS
+    const where = detected.projectsRoot ? `${detected.projectsRoot}/` : 'the top folder'
+    return [
+      {
+        id: 'detected',
+        title: 'Matches this repository',
+        description: `Projects in ${where}, each with ${detected.folders.map((f) => f.path).join(', ')}.`,
+        structure: detected,
+      },
+      ...STRUCTURE_PRESETS,
+    ]
+  }, [detected])
+  const [preset, setPreset] = useState(initial ? 'custom' : presets[0].id)
+  const start = initial ?? presets[0].structure
   const [name, setName] = useState(start.name)
   const [layout, setLayout] = useState(start.layout)
   const [root, setRoot] = useState(start.projectsRoot)
@@ -67,7 +93,7 @@ export function StructureSetup({
   const [target, setTarget] = useState<StructureSaveTarget>('repo')
 
   const pick = (id: string) => {
-    const p = STRUCTURE_PRESETS.find((x) => x.id === id)!
+    const p = presets.find((x) => x.id === id)!
     setPreset(id)
     setName(p.structure.name)
     setLayout(p.structure.layout)
@@ -93,6 +119,8 @@ export function StructureSetup({
   // ids must be unique even if two labels slugify the same
   const ids = structure.folders.map((f) => f.id)
   const error = validateStructure(structure) ?? (new Set(ids).size !== ids.length ? 'Two folders have the same name.' : null)
+  // None of these folders exist in the repository: uploads would create brand-new folders
+  const mismatch = Boolean(dirs && dirs.length > 0 && !error && structureMatches(structure, dirs) === 0)
 
   const update = (i: number, patch: Partial<Row>) =>
     setRows((rs) =>
@@ -107,8 +135,8 @@ export function StructureSetup({
   return (
     <div className="space-y-6">
       {/* Presets */}
-      <div className="grid gap-2.5 sm:grid-cols-3">
-        {STRUCTURE_PRESETS.map((p) => (
+      <div className={cn('grid gap-2.5 sm:grid-cols-2', presets.length > 3 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
+        {presets.map((p) => (
           <button
             key={p.id}
             onClick={() => pick(p.id)}
@@ -122,7 +150,10 @@ export function StructureSetup({
                 <Check className="h-3 w-3" />
               </span>
             )}
-            <p className="pr-6 text-sm font-semibold">{p.title}</p>
+            <p className="flex items-center gap-1.5 pr-6 text-sm font-semibold">
+              {p.id === 'detected' && <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" />}
+              {p.title}
+            </p>
             <p className="mt-1 text-xs leading-relaxed text-muted">{p.description}</p>
           </button>
         ))}
@@ -165,6 +196,10 @@ export function StructureSetup({
 
           <div>
             <p className="label">Folders in every project</p>
+            <p className="-mt-1 mb-2 text-xs text-subtle">
+              For a folder inside a folder, use a slash, e.g. <code className="mono">widgets/app</code>. Folders inside what you upload are
+              always kept as they are.
+            </p>
             <ul className="space-y-2">
               {rows.map((r, i) => {
                 const st = folderStyle(structure.folders[i], i)
@@ -184,7 +219,7 @@ export function StructureSetup({
                     />
                     <input
                       className="input mono h-9 w-28 shrink-0 sm:w-36"
-                      placeholder="folder"
+                      placeholder="e.g. widgets/app"
                       value={r.path}
                       onChange={(e) => update(i, { path: e.target.value, autoPath: false })}
                       aria-label="Folder path"
@@ -221,6 +256,27 @@ export function StructureSetup({
           </p>
           <StructurePreview s={structure} />
         </div>
+
+        {mismatch && (
+          <div className="flex items-start gap-3 rounded-xl border border-warn/30 bg-warn-soft p-3.5 text-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-warn">These folders don’t exist in this repository</p>
+              <p className="mt-0.5 text-muted">
+                Uploads would go into new folders instead of updating the files you already have.
+                {detected && preset !== 'detected' && ' This is how the repository is actually organised:'}
+              </p>
+              {detected && preset !== 'detected' && (
+                <div className="mt-2.5 space-y-2.5">
+                  <StructurePreview s={detected} />
+                  <Button size="sm" variant="primary" icon={<Sparkles className="h-3.5 w-3.5" />} onClick={() => pick('detected')}>
+                    Use the repository’s layout
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Where to keep it */}

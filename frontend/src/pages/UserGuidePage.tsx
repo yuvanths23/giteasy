@@ -150,9 +150,11 @@ export function UserGuidePage() {
       title: 'Coming back later, or fixing review comments',
       body: (
         <>
-          Go to <b>Upload to a branch</b> in the left menu (or click your feature under <b>My features</b>) and choose your
-          feature. Upload the corrected files and save again. They are added to the same review automatically. There is no
-          need to send it again.
+          Go to <b>Update existing files</b> in the left menu (or click your feature under <b>My features</b>) and
+          choose your feature. Open the folder that holds the files, then drop your corrected folder or click <b>Replace</b>{' '}
+          next to a single file. Each file shows <b>Will be updated</b>, so you can check before saving. The save is added to
+          the same review automatically. There is no need to send it again. To add brand-new files instead, use{' '}
+          <b>Upload new files</b>.
         </>
       ),
       shots: [{ src: '/guide/13-upload-to-branch.webp', alt: 'Choosing an existing branch to upload to' }],

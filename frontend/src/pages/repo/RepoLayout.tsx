@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useParams, Link } from 'react-router-dom'
-import { BookOpen, ChevronDown, GitBranch, GitPullRequest, LayoutDashboard, LifeBuoy, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChevronDown, FilePen, GitBranch, GitPullRequest, LayoutDashboard, LifeBuoy, Plus, UploadCloud, type LucideIcon } from 'lucide-react'
 import { RepoRailSection } from '@/components/RepoRail'
 import { RepoSwitcher } from '@/components/RepoSwitcher'
 import { ApiError } from '@/lib/api'
@@ -95,7 +95,8 @@ export function RepoLayout() {
   const main: Item[] = [
     { to: base, label: 'Overview', icon: LayoutDashboard, end: true },
     { to: `${base}/new`, label: 'Start a new feature', icon: Plus },
-    { to: `${base}/upload`, label: 'Upload to a branch', icon: UploadCloud },
+    { to: `${base}/upload`, label: 'Upload new files', icon: UploadCloud },
+    { to: `${base}/update`, label: 'Update existing files', icon: FilePen },
   ]
   const track: Item[] = [
     { to: `${base}/branches`, label: 'Branches & history', icon: GitBranch },

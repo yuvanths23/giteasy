@@ -9,13 +9,14 @@
  */
 
 /** Places Sha can take the user. Resolved by the browser for the current repository. */
-export type ShaAction = 'home' | 'overview' | 'new' | 'upload' | 'branches' | 'reviews' | 'activity' | 'guide'
+export type ShaAction = 'home' | 'overview' | 'new' | 'upload' | 'update' | 'branches' | 'reviews' | 'activity' | 'guide'
 
 export const SHA_ACTION_LABELS: Record<ShaAction, string> = {
   home: 'Choose a repository',
   overview: 'Open the overview',
   new: 'Start a new feature',
-  upload: 'Upload to a branch',
+  upload: 'Upload new files',
+  update: 'Update existing files',
   branches: 'See branches & history',
   reviews: 'See reviews',
   activity: 'My activity',
@@ -223,11 +224,11 @@ export const SHA_TOPICS: ShaTopic[] = [
   // ---- Choosing the path ------------------------------------------------------------------
   {
     id: 'new-or-existing',
-    title: 'Should I start a new feature or upload to an existing branch?',
+    title: 'Should I start a new feature, upload new files or update existing ones?',
     keywords: ['update existing', 'existing extension', 'update my extension', 'update extension', 'modify existing', 'new or existing', 'same branch', 'existing branch', 'continue', 'continue work', 'new feature or', 'which option', 'already have a branch', 'add more', 'again'],
     answer:
-      '- **Start a new feature** when you begin a *new* piece of work. You get a fresh branch.\n- **Upload to a branch** when you’re *continuing* earlier work, e.g. fixing something a reviewer asked for. Pick your branch from the list and upload again.\n\nIf you already asked for review, keep uploading to the **same branch**. The review updates automatically.',
-    actions: ['new', 'upload'],
+      '- **Start a new feature** when you begin a *new* piece of work. You get a fresh branch.\n- **Upload new files** when you want to *add* files to a branch you already have.\n- **Update existing files** when the files are *already on the branch* and you have newer versions, e.g. fixing something a reviewer asked for. Pick the folder, then replace the whole folder or single files.\n\nIf you already asked for review, keep working on the **same branch**. The review updates automatically.',
+    actions: ['new', 'upload', 'update'],
     next: ['changes-requested', 'find-my-work'],
     pages: ['overview', 'upload-picker'],
   },
@@ -246,7 +247,7 @@ export const SHA_TOPICS: ShaTopic[] = [
     title: 'How should I name my feature?',
     keywords: ['name', 'naming', 'feature name', 'branch name', 'already exists', 'rename', 'invalid name'],
     answer:
-      'Use a few plain words about the work, like **“asset tracker export”**. Git-easy turns it into a safe branch name (`feature-asset-tracker-export`) for you.\n\nIf it says the name **already exists**, someone (maybe you!) already has that branch. Either open it from **Upload to a branch**, or add a word to make it unique.\n\nBranches can’t be renamed here. If needed, start a new feature with the right name.',
+      'Use a few plain words about the work, like **“asset tracker export”**. Git-easy turns it into a safe branch name (`feature-asset-tracker-export`) for you.\n\nIf it says the name **already exists**, someone (maybe you!) already has that branch. Either open it from **Upload new files** or **Update existing files**, or add a word to make it unique.\n\nBranches can’t be renamed here. If needed, start a new feature with the right name.',
     actions: ['upload'],
     next: ['new-or-existing'],
     pages: ['new'],
@@ -256,7 +257,7 @@ export const SHA_TOPICS: ShaTopic[] = [
     title: 'Where is the work I did earlier?',
     keywords: ['previous upload', 'my upload', 'earlier upload', 'where is my work', 'my work', 'find my branch', 'lost', 'my feature', 'earlier work', 'yesterday', 'my branches', 'continue where'],
     answer:
-      'Your work lives in your branch on GitHub, so it’s never only on this computer.\n- The **overview** board shows *your* features (In progress, In review, Done).\n- **Upload to a branch** lists every branch you can continue.\n- **My features** in the left menu lists the ones you are still working on.',
+      'Your work lives in your branch on GitHub, so it’s never only on this computer.\n- The **overview** board shows *your* features (In progress, In review, Done).\n- **Upload new files** and **Update existing files** list every branch you can continue.\n- **My features** in the left menu lists the ones you are still working on.',
     actions: ['overview', 'upload'],
     next: ['history'],
   },
@@ -305,6 +306,16 @@ export const SHA_TOPICS: ShaTopic[] = [
       'Normally an upload **adds and updates** files but keeps any files you didn’t include.\n\nTick **Replace the whole folder** *before* choosing your folder, and files that are **not** in your upload are removed too, so the folder ends up exactly like yours. You’ll still see every removal in the review before saving.',
     next: ['review-save', 'delete-file'],
     pages: ['feature-upload'],
+  },
+  {
+    id: 'update-existing',
+    title: 'My upload made a new folder instead of replacing my files',
+    keywords: ['new folder', 'instead of replacing', 'not replacing', 'replace existing', 'update existing file', 'same file', 'same name', 'overwrite', 'wrong folder', 'went into', 'created folder', 'extensions folder', 'duplicate folder', 'subfolder', 'sub folder', 'folder inside folder'],
+    answer:
+      'To change files that are **already on a branch**, use **Update existing files** (left menu, or the switch above the upload area). Pick the branch, open the folder, and either drop your copy of the whole folder or click **Replace** next to a single file. Each file shows **Will be updated** when it replaces an old one, so you can see it before saving.\n\nIn **Upload new files**, a file only replaces the old one when it lands on **exactly the same path**. If a box says **new folder**, the **folder structure** probably doesn’t match the repository:\n1. Click the structure name next to the branch (or **Fix the folder structure**) and pick **Matches this repository**.\n2. Check the **Project** chip shows the right project.\n3. To remove a folder made by mistake, open **Put files somewhere else**, delete it and save.\n\nFolders inside what you upload, like `widgets/app`, are always kept.',
+    actions: ['update'],
+    next: ['change-structure', 'delete-file', 'replace-folder'],
+    pages: ['feature-upload', 'feature-review', 'upload-picker'],
   },
   {
     id: 'delete-file',
@@ -426,7 +437,7 @@ export const SHA_TOPICS: ShaTopic[] = [
     title: 'The reviewer asked for changes. What do I do?',
     keywords: ['changes requested', 'requested changes', 'fix review', 'reviewer asked', 'feedback fix', 'rejected', 'update review', 'address comments'],
     answer:
-      'Totally normal, that’s what reviews are for!\n1. Read their comments (link on the **Ask for review** step).\n2. Go to **Upload to a branch** and pick the **same branch**.\n3. Upload the fixed files, review & save.\n\nThe review **updates automatically**. No need to ask again, though a short reply on GitHub is nice.',
+      'Totally normal, that’s what reviews are for!\n1. Read their comments (link on the **Ask for review** step).\n2. Go to **Update existing files** and pick the **same branch**.\n3. Open the folder, replace the files you fixed, then review & save.\n\nThe review **updates automatically**. No need to ask again, though a short reply on GitHub is nice.',
     actions: ['upload'],
     next: ['review-status'],
     pages: ['feature-pr', 'reviews'],
@@ -509,7 +520,7 @@ export const SHA_TOPICS: ShaTopic[] = [
     title: 'Can two people work on the same branch?',
     keywords: ['colleague work', 'also work', 'work on this', 'work on same', 'two people', 'same branch together', 'collaborate', 'share branch', 'work together', 'pair', 'team member branch'],
     answer:
-      'Yes. Both open it via **Upload to a branch**. If you save at nearly the same time, Git-easy asks the second person to refresh first, so **nobody overwrites the other**.',
+      'Yes. Both open it via **Upload new files** or **Update existing files**. If you save at nearly the same time, Git-easy asks the second person to refresh first, so **nobody overwrites the other**.',
     actions: ['upload'],
     next: ['teammate-saved'],
   },
@@ -526,7 +537,7 @@ export const SHA_TOPICS: ShaTopic[] = [
     title: 'How long can I keep working on a feature?',
     keywords: ['how long', 'days', 'weeks', 'expire', 'time limit', 'keep branch', 'come back later'],
     answer:
-      'As long as you need. Your branch stays on GitHub until someone deletes it. Come back any day via **Upload to a branch** or **Continue where you left off**.',
+      'As long as you need. Your branch stays on GitHub until someone deletes it. Come back any day via **Update existing files** or **Continue where you left off**.',
     actions: ['upload'],
     next: ['find-my-work'],
   },
@@ -748,7 +759,7 @@ export const SHA_CATEGORIES: { title: string; ids: string[] }[] = [
   { title: 'Getting started', ids: ['what-is-this', 'first-time', 'sign-in', 'signin-disabled', 'org-access', 'no-repos', 'switch-repo', 'demo'] },
   { title: 'Git words, explained simply', ids: ['what-is-repo', 'what-is-branch', 'why-base', 'what-is-commit', 'what-is-pr', 'what-is-merge', 'what-is-project'] },
   { title: 'Starting work', ids: ['safe', 'new-or-existing', 'start-feature', 'naming', 'structure', 'change-structure', 'find-my-work'] },
-  { title: 'Uploading files', ids: ['upload-folder', 'zip', 'single-files', 'file-browser', 'replace-folder', 'delete-file', 'blocked-files', 'file-too-big'] },
+  { title: 'Uploading files', ids: ['upload-folder', 'zip', 'single-files', 'file-browser', 'replace-folder', 'update-existing', 'delete-file', 'blocked-files', 'file-too-big'] },
   { title: 'Saving', ids: ['review-save', 'commit-message', 'save-failed', 'teammate-saved', 'conflict', 'behind'] },
   { title: 'Reviews', ids: ['ask-review', 'reviewer-missing', 'draft', 'review-status', 'changes-requested', 'after-approval', 'delete-branch'] },
   { title: 'History and fixing mistakes', ids: ['history', 'who-changed', 'undo', 'wrong-file'] },

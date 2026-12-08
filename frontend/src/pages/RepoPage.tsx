@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight, GitBranch, Plus, UploadCloud } from 'lucide-react'
+import { ArrowRight, FilePen, GitBranch, Plus, UploadCloud } from 'lucide-react'
 import type { FeatureSummary } from '@shared/types'
 import { Avatar, Callout, Segmented, Skeleton, Term } from '@/components/ui'
 import { folderStyle } from '@/lib/folderStyle'
@@ -113,7 +113,7 @@ export function RepoPage() {
       {/* What do you want to do? */}
       <section className="mt-8">
         <h2 className="text-lg font-semibold">What would you like to do?</h2>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <Link
             to={`/repo/${owner}/${repo}/new`}
             className="group flex items-center gap-3.5 rounded-xl bg-gradient-to-br from-[#059669] to-[#0f766e] px-4 py-3.5 text-white shadow-card transition hover:-translate-y-0.5"
@@ -135,10 +135,23 @@ export function RepoPage() {
               <UploadCloud className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold">Upload to an existing branch</span>
-              <span className="block truncate text-[13px] text-muted">Continue earlier work or fix review comments</span>
+              <span className="block text-[15px] font-semibold">Upload new files</span>
+              <span className="block truncate text-[13px] text-muted">Add files to a branch you already have</span>
             </span>
             <ArrowRight className="h-4 w-4 shrink-0 text-subtle transition group-hover:translate-x-1 group-hover:text-accent" />
+          </Link>
+          <Link
+            to={`/repo/${owner}/${repo}/update`}
+            className="group flex items-center gap-3.5 rounded-xl border border-border bg-surface px-4 py-3.5 shadow-card transition hover:-translate-y-0.5 hover:border-modified/50"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-modified-soft text-modified">
+              <FilePen className="h-[18px] w-[18px]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold">Update existing files</span>
+              <span className="block truncate text-[13px] text-muted">Swap in newer versions of files</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-subtle transition group-hover:translate-x-1 group-hover:text-modified" />
           </Link>
         </div>
       </section>

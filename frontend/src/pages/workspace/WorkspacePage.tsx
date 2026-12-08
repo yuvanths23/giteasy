@@ -8,6 +8,7 @@ import {
   Check,
   CloudUpload,
   ExternalLink,
+  FilePen,
   Folder,
   FolderTree,
   History,
@@ -46,6 +47,7 @@ import { ProjectChooser } from './ProjectChooser'
 import { PullRequestView } from './PullRequestView'
 import { useStaging } from './staging'
 import { StructureSetup, type StructureSaveTarget } from './StructureSetup'
+import { UpdateView } from './UpdateView'
 import { UploadView, type IngestOptions } from './UploadView'
 
 type Tab = 'upload' | 'review' | 'pr' | 'history'
@@ -55,6 +57,8 @@ export function FeaturePage() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const tab = (params.get('tab') as Tab) || 'upload'
+  // "add": put new files into the project's folders. "update": replace files the branch already has.
+  const mode: 'add' | 'update' = params.get('mode') === 'update' ? 'update' : 'add'
   const setParam = useCallback(
     (k: string, v: string | null) =>
       setParams(
@@ -115,6 +119,9 @@ export function FeaturePage() {
     }
     return d
   }, [staging.index.dirs, staging.list])
+
+  // Folders that exist on the branch: lets the structure editor spot the repository's own layout
+  const treeDirs = useMemo(() => [...staging.index.dirs], [staging.index.dirs])
 
   // ---- Which project? URL first, then the files this branch changed, then the branch name.
   const projectParam = params.get('project')
@@ -318,7 +325,7 @@ export function FeaturePage() {
   const needsProject = Boolean(structure && structure.layout === 'projects' && project === null)
 
   const steps: { key: Tab; label: string; done: boolean; badge?: React.ReactNode }[] = [
-    { key: 'upload', label: 'Upload files', done: changeCount > 0 || ahead > 0 },
+    { key: 'upload', label: mode === 'update' ? 'Replace files' : 'Upload files', done: changeCount > 0 || ahead > 0 },
     {
       key: 'review',
       label: 'Review & save',
@@ -453,6 +460,33 @@ export function FeaturePage() {
               <History className="h-4 w-4" /> History
               {tab === 'history' && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent" />}
             </button>
+
+            {/* Step 1 has two jobs, kept apart: adding new files, or updating files the branch already has */}
+            {tab === 'upload' && (
+              <div className="ml-auto flex shrink-0 items-center rounded-xl border border-border bg-surface-2 p-1" role="radiogroup" aria-label="What are you doing?">
+                {(
+                  [
+                    ['add', CloudUpload, 'Add new files', 'Put new files into the project’s folders'],
+                    ['update', FilePen, 'Update existing files', 'Replace files that are already on this branch with new versions'],
+                  ] as const
+                ).map(([m, Icon, label, tip]) => (
+                  <button
+                    key={m}
+                    role="radio"
+                    aria-checked={mode === m}
+                    title={tip}
+                    onClick={() => setParam('mode', m === 'update' ? 'update' : null)}
+                    className={cn(
+                      'flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] transition-colors',
+                      mode === m ? 'bg-surface font-medium text-fg shadow-sm' : 'text-muted hover:text-fg',
+                    )}
+                  >
+                    <Icon className={cn('h-3.5 w-3.5', mode === m && (m === 'update' ? 'text-modified' : 'text-accent'))} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -467,6 +501,16 @@ export function FeaturePage() {
         <Callout tone="deleted" className="m-6" title="Could not load the repository files">
           {(tree.error as Error).message}
         </Callout>
+      ) : tab === 'upload' && mode === 'update' && !tree.isLoading ? (
+        <UpdateView
+          staging={staging}
+          branch={branch}
+          dir={params.get('dir') ?? ''}
+          setDir={(d) => setParam('dir', d || null)}
+          changedFiles={history.data?.comparison?.files ?? []}
+          busyDir={busyDir}
+          onIngest={ingest}
+        />
       ) : tree.isLoading || structureLoading ? (
         <div className="grid w-full gap-4 p-6 md:grid-cols-3">
           {[0, 1, 2].map((i) => (
@@ -484,7 +528,7 @@ export function FeaturePage() {
                   own upload box, so files always land in the right place.
                 </p>
                 <div className="mt-6">
-                  <StructureSetup busy={savingStructure} onDone={saveStructure} />
+                  <StructureSetup busy={savingStructure} onDone={saveStructure} dirs={treeDirs} />
                 </div>
               </div>
               <p className="mt-4 text-center text-sm text-muted">
@@ -539,6 +583,8 @@ export function FeaturePage() {
             busyDir={busyDir}
             onIngest={ingest}
             onOpenAdvanced={openAdvanced}
+            onEditStructure={() => setEditingStructure(true)}
+            onChangeProject={() => setChoosingProject(true)}
           />
         )
       ) : tab === 'review' ? (
@@ -595,7 +641,7 @@ export function FeaturePage() {
       {/* Edit structure */}
       <Modal open={editingStructure} onClose={() => setEditingStructure(false)} title="Folder structure" className="max-w-4xl">
         <div className="max-h-[70vh] overflow-y-auto pr-1">
-          <StructureSetup initial={structure} busy={savingStructure} onDone={saveStructure} doneLabel="Save structure" />
+          <StructureSetup initial={structure} busy={savingStructure} onDone={saveStructure} doneLabel="Save structure" dirs={treeDirs} />
         </div>
       </Modal>
 
