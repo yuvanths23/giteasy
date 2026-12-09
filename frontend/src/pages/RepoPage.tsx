@@ -6,16 +6,13 @@ import { Avatar, Callout, Segmented, Skeleton, Term } from '@/components/ui'
 import { folderStyle } from '@/lib/folderStyle'
 import { GLOSSARY } from '@/lib/glossary'
 import { useBranchOverview, useBranches, useConfig, useFeatures, useMe, useRepoTree } from '@/lib/queries'
-import { featureStatus, firstLine, type FeatureStage } from '@/lib/status'
+import { BOARD_COLUMNS as COLUMNS, byLatest, featureStatus, firstLine } from '@/lib/status'
 import { useStructure } from '@/lib/useStructure'
 import { cn, timeAgo } from '@/lib/utils'
 import { featureHref, humanizeBranch } from '@/lib/links'
 
-const COLUMNS: { stage: FeatureStage; title: string; hint: string; bar: string }[] = [
-  { stage: 'progress', title: 'In progress', hint: 'Being built', bar: 'bg-accent' },
-  { stage: 'review', title: 'In review', hint: 'Waiting for a teammate', bar: 'bg-added' },
-  { stage: 'done', title: 'Done', hint: 'Merged or closed', bar: 'bg-[#8250df]' },
-]
+/** Cards per column on the overview. The rest are on the full list. */
+const BOARD_LIMIT = 5
 
 function FeatureCard({ f, owner, repo, prefix, me }: { f: FeatureSummary; owner: string; repo: string; prefix: string; me?: string }) {
   const st = featureStatus(f.pull)
@@ -27,7 +24,14 @@ function FeatureCard({ f, owner, repo, prefix, me }: { f: FeatureSummary; owner:
     >
       <div className="flex items-start justify-between gap-2">
         <p className="font-semibold leading-snug">{humanizeBranch(f.branch, prefix)}</p>
-        {f.pull && <span className={cn('shrink-0 text-[11px] font-medium', st.cls)}>#{f.pull.number}</span>}
+        {f.pull && (
+          <span
+            className={cn('shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium', st.cls)}
+            title={`Review number ${f.pull.number} on GitHub (its pull request number)`}
+          >
+            Review #{f.pull.number}
+          </span>
+        )}
       </div>
       <code className="mono mt-0.5 block truncate text-[11px] text-subtle">{f.branch}</code>
       {f.lastCommit && (
@@ -65,7 +69,7 @@ export function RepoPage() {
 
   const list = useMemo(() => (features.data ?? []).filter((f) => who === 'all' || f.mine), [features.data, who])
   const mineCount = features.data?.filter((f) => f.mine).length ?? 0
-  const columns = COLUMNS.map((c) => ({ ...c, items: list.filter((f) => featureStatus(f.pull).stage === c.stage) }))
+  const columns = COLUMNS.map((c) => ({ ...c, items: list.filter((f) => featureStatus(f.pull).stage === c.stage).sort(byLatest) }))
   const recent = (overview.data?.branches ?? []).filter((b) => b.lastCommit).slice(0, 5)
 
   if (branches.isError) {
@@ -160,7 +164,7 @@ export function RepoPage() {
       <section className="mt-10">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">
-            <Term tip={GLOSSARY.feature}>Feature</Term> board
+            <Term tip={GLOSSARY.feature}>Feature board</Term>
           </h2>
           <Segmented
             value={who}
@@ -198,10 +202,18 @@ export function RepoPage() {
                   </p>
                 ) : (
                   c.items
-                    .slice(0, c.stage === 'done' ? 5 : 20)
+                    .slice(0, BOARD_LIMIT)
                     .map((f) => <FeatureCard key={f.branch} f={f} owner={owner} repo={repo} prefix={prefix} me={login} />)
                 )}
               </div>
+              {c.items.length > BOARD_LIMIT && (
+                <Link
+                  to={`/repo/${owner}/${repo}/features?stage=${c.stage}&who=${who}`}
+                  className="mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-[13px] font-medium text-accent transition hover:border-accent/50"
+                >
+                  View all {c.items.length} <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
             </div>
           ))}
         </div>

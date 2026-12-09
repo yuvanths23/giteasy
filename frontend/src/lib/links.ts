@@ -15,6 +15,6 @@ export function humanizeBranch(branch: string, prefix = 'feature-'): string {
   return s ? s[0].toUpperCase() + s.slice(1) : branch
 }
 
-/** Fired (on window) to open the repository picker in the left rail, e.g. from Sha. */
+/** Fired (on window) to open the repository picker in the left rail, e.g. from Riyu. */
 export const OPEN_REPO_PICKER = 'gewm:open-repo-picker'
 export const openRepoPicker = () => window.dispatchEvent(new Event(OPEN_REPO_PICKER))

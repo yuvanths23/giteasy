@@ -38,7 +38,7 @@ function whereFrom(pathname: string, search: string): Where {
   if (!m) return { page: 'home' }
   const [, owner, repo, rest = ''] = m
   const base = { owner, repo }
-  if (rest === '') return { ...base, page: 'overview' }
+  if (rest === '' || rest === 'features') return { ...base, page: 'overview' }
   if (rest === 'guide' || rest === 'help') return { ...base, page: 'guide' }
   if (rest === 'new') return { ...base, page: 'new' }
   if (rest === 'upload' || rest === 'update') return { ...base, page: 'upload-picker' }
@@ -402,15 +402,15 @@ function ShaPanel({
               onClick={() => setOpen(true)}
               className="mb-2 max-w-[220px] animate-slide-up rounded-2xl rounded-br-md border border-border bg-surface px-4 py-3 text-left text-sm shadow-pop"
             >
-              <span className="font-semibold">Hi{firstName ? ` ${firstName}` : ''}! I’m Sha 👋</span>
+              <span className="font-semibold">Hi{firstName ? ` ${firstName}` : ''}! I’m Riyu 👋</span>
               <span className="mt-0.5 block text-muted">New here? I’ll walk you through it.</span>
             </button>
           )}
           <button
             onClick={() => setOpen(true)}
             className="group relative rounded-full shadow-pop transition hover:scale-105 active:scale-95"
-            aria-label="Ask Sha, your guide"
-            title="Ask Sha"
+            aria-label="Ask Riyu, your guide"
+            title="Ask Riyu"
           >
             <span className="absolute inset-0 animate-ping rounded-full bg-accent/30 [animation-duration:2.5s]" />
             <ShaAvatar size={56} blink />
@@ -424,13 +424,13 @@ function ShaPanel({
           'fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-border bg-surface shadow-2xl transition-transform duration-300 sm:w-[400px]',
           open ? 'translate-x-0' : 'pointer-events-none translate-x-full',
         )}
-        aria-label="Sha, your guide"
+        aria-label="Riyu, your guide"
         aria-hidden={!open}
       >
         <header className="flex items-center gap-3 border-b border-border px-4 py-3">
           <ShaAvatar size={40} blink />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold leading-tight">Sha</p>
+            <p className="font-semibold leading-tight">Riyu</p>
             <p className="flex items-center gap-1.5 text-xs text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-added" /> Your Git-easy guide
             </p>
@@ -460,7 +460,7 @@ function ShaPanel({
           {/* Welcome */}
           <Bubble from="sha">
             <ShaText
-              text={`Hi${firstName ? ` ${firstName}` : ''}! I’m **Sha** 👋 Ask me anything about Git-easy, in your own words. There are no silly questions.${PAGE_HELLO[page] ? `\n\n${PAGE_HELLO[page]}` : ''}`}
+              text={`Hi${firstName ? ` ${firstName}` : ''}! I’m **Riyu** 👋 Ask me anything about Git-easy, in your own words. There are no silly questions.${PAGE_HELLO[page] ? `\n\n${PAGE_HELLO[page]}` : ''}`}
             />
           </Bubble>
           {msgs.length === 0 && (
@@ -495,7 +495,7 @@ function ShaPanel({
 
           {typing && (
             <Bubble from="sha">
-              <span className="flex items-center gap-1 py-1" aria-label="Sha is typing">
+              <span className="flex items-center gap-1 py-1" aria-label="Riyu is typing">
                 {[0, 150, 300].map((d) => (
                   <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-subtle" style={{ animationDelay: `${d}ms` }} />
                 ))}
@@ -531,9 +531,9 @@ function ShaPanel({
                   send()
                 }
               }}
-              placeholder="Ask Sha a question…"
+              placeholder="Ask Riyu a question…"
               className="max-h-32 min-h-[40px] flex-1 resize-none overflow-hidden bg-transparent px-2.5 py-2.5 text-sm leading-5 outline-none placeholder:text-subtle"
-              aria-label="Your question for Sha"
+              aria-label="Your question for Riyu"
             />
             <button
               onClick={send}
@@ -593,7 +593,7 @@ function BrowseLink({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** Every question Sha knows, grouped by subject, with a quick filter. */
+/** Every question Riyu knows, grouped by subject, with a quick filter. */
 function QuestionBrowser({ onPick, onBack }: { onPick: (id: string) => void; onBack: () => void }) {
   const [filter, setFilter] = useState('')
   const [openGroup, setOpenGroup] = useState<string | null>(SHA_CATEGORIES[0].title)
@@ -613,7 +613,7 @@ function QuestionBrowser({ onPick, onBack }: { onPick: (id: string) => void; onB
           <ArrowLeft className="h-3.5 w-3.5" /> Back to chat
         </button>
         <p className="text-sm font-semibold">All questions ({total})</p>
-        <p className="text-xs text-muted">Tap a question and Sha answers it.</p>
+        <p className="text-xs text-muted">Tap a question and Riyu answers it.</p>
         <label className="mt-2.5 flex items-center gap-2 rounded-lg border border-border bg-surface-2/50 px-2.5 focus-within:border-accent">
           <Search className="h-4 w-4 text-subtle" />
           <input

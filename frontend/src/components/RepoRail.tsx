@@ -48,7 +48,7 @@ export function RepoRailSection({ owner, repo, autoOpen = false }: { owner: stri
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoOpen])
 
-  // Ctrl/⌘ K and Sha's "choose a repository" open the list (only while the rail is on screen)
+  // Ctrl/⌘ K and Riyu's "choose a repository" open the list (only while the rail is on screen)
   useEffect(() => {
     const onScreen = () => Boolean(rootRef.current?.offsetParent)
     const show = () => onScreen() && reveal()

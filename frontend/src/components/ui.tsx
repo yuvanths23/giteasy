@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Loader2, X } from 'lucide-react'
+import { Info, Loader2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // ---- Button ----------------------------------------------------------------
@@ -266,7 +266,7 @@ export function Checkbox({
 // ---- Plain-language explanations ---------------------------------------------------
 
 /**
- * A word with a dotted underline that explains itself on hover or focus.
+ * A word followed by a small info icon. Hovering, focusing or tapping the icon explains the word.
  * Used to keep Git terms understandable for people who don't use Git daily.
  */
 export function Term({ children, tip, className }: { children: ReactNode; tip: ReactNode; className?: string }) {
@@ -300,19 +300,30 @@ export function Term({ children, tip, className }: { children: ReactNode; tip: R
   }, [open])
 
   return (
-    <span
-      ref={anchor}
-      tabIndex={0}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
-      onBlur={() => setOpen(false)}
-      className={cn(
-        'inline cursor-help underline decoration-current/40 decoration-dotted underline-offset-[3px] outline-none',
-        className,
-      )}
-    >
+    <span className={cn('inline', className)}>
       {children}
+      {/* Keeps the icon on the same line as the last word */}
+      <span className="whitespace-nowrap">
+        &#8288;
+        <span
+          ref={anchor}
+          tabIndex={0}
+          role="button"
+          aria-label="What does this mean?"
+          onMouseEnter={() => setOpen(true)}
+          onMouseLeave={() => setOpen(false)}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            setOpen((o) => !o)
+          }}
+          className="ml-[0.25em] inline-flex cursor-help items-center align-[-0.1em] text-subtle outline-none transition-colors hover:text-accent focus-visible:text-accent"
+        >
+          <Info className="h-[0.85em] min-h-[12px] w-[0.85em] min-w-[12px]" strokeWidth={2.25} />
+        </span>
+      </span>
       {open &&
         createPortal(
           <span

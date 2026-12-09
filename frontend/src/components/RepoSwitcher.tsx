@@ -67,7 +67,7 @@ export function RepoSwitcher({ owner, repo, autoOpen = false }: { owner: string;
     if (autoOpen && visible()) setOpen(true)
   }, [autoOpen])
 
-  // Open from Sha (or anywhere else), and with Ctrl/⌘ K
+  // Open from Riyu (or anywhere else), and with Ctrl/⌘ K
   useEffect(() => {
     const show = () => visible() && setOpen(true)
     const onKey = (e: KeyboardEvent) => {

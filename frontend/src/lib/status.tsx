@@ -1,5 +1,5 @@
 import { CircleDot, GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft, type LucideIcon } from 'lucide-react'
-import type { PullSummary } from '@shared/types'
+import type { FeatureSummary, PullSummary } from '@shared/types'
 import { cn } from './utils'
 
 export type FeatureStage = 'progress' | 'review' | 'done'
@@ -36,3 +36,14 @@ export function StatusText({ pull, className }: { pull: PullSummary | null | und
 
 /** First line of a commit message. */
 export const firstLine = (msg: string) => msg.split('\n')[0]
+
+/** Newest work first */
+export const byLatest = (a: FeatureSummary, b: FeatureSummary) =>
+  (b.lastCommit?.date ?? '').localeCompare(a.lastCommit?.date ?? '')
+
+export const BOARD_COLUMNS: { stage: FeatureStage; title: string; hint: string; bar: string }[] = [
+  { stage: 'progress', title: 'In progress', hint: 'Being built', bar: 'bg-accent' },
+  { stage: 'review', title: 'In review', hint: 'Waiting for a teammate', bar: 'bg-added' },
+  { stage: 'done', title: 'Done', hint: 'Merged or closed', bar: 'bg-[#8250df]' },
+]
+

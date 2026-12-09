@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Folder, FolderPlus, Rocket, X } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Folder, FolderPlus, GitBranch, Lightbulb, Rocket, X } from 'lucide-react'
 import type { ExtensionStructure } from '@shared/types'
 import { buildFeatureBranchName, isProtectedBranch, validateBranchName } from '@shared/rules'
 import { folderPath, listProjects, projectSlug } from '@shared/structure'
@@ -19,6 +19,124 @@ import { StructureSetup, type StructureSaveTarget } from './workspace/StructureS
 import { featureHref } from '@/lib/links'
 
 type StepKey = 'base' | 'structure' | 'project' | 'name'
+
+const STEP_LABEL: Record<StepKey, string> = {
+  base: 'Starting branch',
+  structure: 'Folder structure',
+  project: 'Project',
+  name: 'Feature name',
+}
+
+/** Short, practical notes shown beside each question on wide screens. */
+const TIPS: Record<StepKey, string[]> = {
+  base: [
+    'Most teams start from the release branch. It holds the latest approved code.',
+    'Nothing you do changes the starting branch until a teammate approves your review.',
+    'Your feature is only a copy, so you can always start again.',
+  ],
+  structure: [],
+  project: [
+    'A project is one extension’s folder, for example wrike-extension.',
+    'Pick an existing project to update it, or type a name to start a new one.',
+    'Your upload boxes will point inside this folder.',
+  ],
+  name: [
+    'Keep it short: say what the work is about, like “ticket sync retry”.',
+    'Spaces and capitals are turned into a safe branch name for you.',
+    'Next you upload your files, review and save, then ask a teammate for review.',
+  ],
+}
+
+/** The wizard so far: every step with its answer, the branch to be created, and tips. */
+function WizardSide({
+  steps,
+  current,
+  values,
+  branch,
+  base,
+  onPick,
+}: {
+  steps: StepKey[]
+  current: number
+  values: Partial<Record<StepKey, ReactNode>>
+  branch: string
+  base: string
+  onPick: (i: number) => void
+}) {
+  const step = steps[current]
+  return (
+    <aside className="hidden xl:block">
+      <div className="sticky top-8 space-y-4">
+        <section className="card p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-subtle">Your new feature</p>
+          <ol className="mt-4">
+            {steps.map((k, i) => {
+              const done = i < current
+              const on = i === current
+              return (
+                <li key={k} className="relative flex gap-3 pb-5 last:pb-0">
+                  {i < steps.length - 1 && (
+                    <span className={cn('absolute left-[13px] top-7 h-[calc(100%-24px)] w-px', done ? 'bg-accent' : 'bg-border')} />
+                  )}
+                  <span
+                    className={cn(
+                      'relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
+                      done
+                        ? 'border-accent bg-accent text-accent-fg'
+                        : on
+                          ? 'border-accent bg-accent-soft text-accent ring-4 ring-accent/15'
+                          : 'border-border bg-surface text-subtle',
+                    )}
+                  >
+                    {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    {done ? (
+                      <button onClick={() => onPick(i)} className="group block w-full text-left" title="Change this">
+                        <span className="text-sm text-muted group-hover:text-accent">{STEP_LABEL[k]}</span>
+                        <span className="block truncate text-sm font-medium">{values[k] ?? '—'}</span>
+                      </button>
+                    ) : (
+                      <>
+                        <span className={cn('text-sm', on ? 'font-semibold text-fg' : 'text-subtle')}>{STEP_LABEL[k]}</span>
+                        {on && <span className="block text-xs text-accent">Answering now</span>}
+                      </>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+          <div className="mt-5 rounded-xl bg-surface-2 p-3.5">
+            <p className="flex items-center gap-1.5 text-xs text-subtle">
+              <GitBranch className="h-3.5 w-3.5" /> Branch that will be created
+            </p>
+            <code className="mono mt-1.5 block break-all text-[13px] font-medium text-accent">{branch}</code>
+            <p className="mt-1 text-xs text-subtle">
+              from <code className="mono">{base || '…'}</code>
+            </p>
+          </div>
+        </section>
+
+        {TIPS[step].length > 0 && (
+          <section className="card p-5">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Lightbulb className="h-4 w-4 text-warn" /> Good to know
+            </p>
+            <ul className="mt-3 space-y-2.5">
+              {TIPS[step].map((t) => (
+                <li key={t} className="flex gap-2.5 text-[13px] leading-relaxed text-muted">
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </aside>
+  )
+}
 
 function Question({ title, help, children }: { title: ReactNode; help?: ReactNode; children: ReactNode }) {
   return (
@@ -148,8 +266,13 @@ export function NewFeaturePage() {
   if (chosenProject && steps.indexOf('project') < stepIndex && steps.includes('project')) answers.push({ label: 'Project', value: chosenProject, step: 'project' })
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className={cn('flex w-full flex-1 flex-col px-4 py-8 sm:px-8', step === 'structure' ? 'max-w-6xl' : 'max-w-3xl')}>
+    <div
+      className={cn(
+        'grid w-full flex-1 gap-10 px-4 py-8 sm:px-8',
+        step === 'structure' ? 'max-w-6xl' : 'xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-12 2xl:grid-cols-[minmax(0,1fr)_400px]',
+      )}
+    >
+      <div className={cn('flex w-full min-w-0 flex-col', step !== 'structure' && 'max-w-3xl xl:max-w-none')}>
         <div className="flex items-center gap-3">
           <button
             onClick={() => (stepIndex > 0 ? back() : navigate(`/repo/${owner}/${repo}`))}
@@ -165,7 +288,7 @@ export function NewFeaturePage() {
         </div>
 
         {answers.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className={cn('mt-4 flex flex-wrap gap-2', step !== 'structure' && 'xl:hidden')}>
             {answers.map((a) => (
               <button
                 key={a.label}
@@ -388,6 +511,17 @@ export function NewFeaturePage() {
           </div>
         )}
       </div>
+
+      {step !== 'structure' && (
+        <WizardSide
+          steps={steps}
+          current={Math.min(stepIndex, steps.length - 1)}
+          values={{ base, structure: structure?.name, project: chosenProject || undefined, name: generated || undefined }}
+          branch={generated || `${prefix}…`}
+          base={base}
+          onPick={setStepIndex}
+        />
+      )}
     </div>
   )
 }

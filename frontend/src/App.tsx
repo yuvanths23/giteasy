@@ -15,6 +15,7 @@ import { UploadPickerPage } from './pages/repo/UploadPickerPage'
 import { BranchesPage } from './pages/repo/BranchesPage'
 import { BranchHistoryPage } from './pages/repo/BranchHistoryPage'
 import { ReviewsPage } from './pages/repo/ReviewsPage'
+import { FeaturesPage } from './pages/FeaturesPage'
 import { ShaProvider } from './sha/ShaProvider'
 
 function RequireAuth() {
@@ -50,6 +51,7 @@ export function App() {
             <Route path="branches" element={<BranchesPage />} />
             <Route path="branches/:branch" element={<BranchHistoryPage />} />
             <Route path="reviews" element={<ReviewsPage />} />
+            <Route path="features" element={<FeaturesPage />} />
             <Route path="feature/:branch" element={<FeaturePage />} />
             <Route path="guide" element={<UserGuidePage />} />
             <Route path="help" element={<HelpPage />} />

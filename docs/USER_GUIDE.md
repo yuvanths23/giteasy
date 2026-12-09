@@ -129,5 +129,5 @@ To add brand-new files to the branch instead, use **Upload new files**. The swit
 
 ## Need more help?
 
-- **Sha**, the round button at the bottom right of every page, answers questions in plain words, for example "I uploaded the wrong file" or "how do I send it to my manager?".
+- **Riyu**, the round button at the bottom right of every page, answers questions in plain words, for example "I uploaded the wrong file" or "how do I send it to my manager?".
 - **Help & questions** in the left menu explains how it all works and what the Git words mean.

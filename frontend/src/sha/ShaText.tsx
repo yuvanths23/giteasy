@@ -16,7 +16,7 @@ function inline(text: string): ReactNode[] {
   })
 }
 
-/** Sha's tiny markdown: paragraphs, "- " bullets and "1. " steps. */
+/** Riyu's tiny markdown: paragraphs, "- " bullets and "1. " steps. */
 export function ShaText({ text }: { text: string }) {
   const blocks: ReactNode[] = []
   const lines = text.split('\n')

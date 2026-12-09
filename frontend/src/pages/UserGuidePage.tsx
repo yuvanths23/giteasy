@@ -211,7 +211,7 @@ export function UserGuidePage() {
           <div className="mt-14 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-5">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Ready?</p>
-              <p className="text-sm text-muted">Still unsure about something? Ask Sha (bottom right) or read Help.</p>
+              <p className="text-sm text-muted">Still unsure about something? Ask Riyu (bottom right) or read Help.</p>
             </div>
             <Link to={inRepo ? `${inRepo}/help` : '/help'}>
               <Button variant="secondary" icon={<LifeBuoy className="h-4 w-4" />}>

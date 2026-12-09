@@ -164,7 +164,6 @@ export function ActivityPage() {
 
   const activity = useMemo(() => query.data?.activity ?? [], [query.data])
   const year = useMemo(() => buildYear(query.data?.calendar ?? null, activity), [query.data, activity])
-  const source = me.data?.provider === 'demo' ? 'the demo repositories' : 'GitHub'
 
   const counts = useMemo(() => {
     const c: Record<Kind, number> = { saves: 0, features: 0, reviews: 0 }
@@ -194,14 +193,12 @@ export function ActivityPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           {me.data && <Avatar src={me.data.user.avatarUrl} name={me.data.user.login} size={56} />}
           <div>
             <h1 className="text-3xl font-semibold tracking-tight">My activity</h1>
-            <p className="mt-1 text-[15px] text-muted">
-              Your Git work, read live from {source}. This app doesn’t keep its own records.
-            </p>
+            {me.data && <p className="mt-1 text-[15px] text-muted">@{me.data.user.login}</p>}
           </div>
         </div>
         {since && (

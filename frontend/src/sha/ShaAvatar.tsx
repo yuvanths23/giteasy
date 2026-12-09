@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-/** Sha's face: a friendly gradient bubble. */
+/** Riyu's face: a friendly gradient bubble. */
 export function ShaAvatar({ size = 32, className, blink }: { size?: number; className?: string; blink?: boolean }) {
   return (
     <span

@@ -6,7 +6,7 @@ const best = (q: string) => {
   return m && m.score >= SHA_CONFIDENT ? m.topic.id : null
 }
 
-describe('Sha knowledge base', () => {
+describe('Riyu knowledge base', () => {
   it('has unique ids and valid follow-ups', () => {
     expect(new Set(SHA_TOPICS.map((t) => t.id)).size).toBe(SHA_TOPICS.length)
     for (const t of SHA_TOPICS) for (const n of t.next ?? []) expect(SHA_TOPIC_BY_ID.has(n), `${t.id} -> ${n}`).toBe(true)

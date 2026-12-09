@@ -29,7 +29,7 @@ const features = [
   { icon: FileSearch, title: 'Check before you save', text: 'See exactly what is new, updated or removed, line by line.' },
   { icon: CloudUpload, title: 'Save to GitHub in one click', text: 'No commands to type and nothing to install.' },
   { icon: Send, title: 'Ask teammates to review', text: 'Pick reviewers from the repository’s collaborators and follow the review status.' },
-  { icon: MessageCircleHeart, title: 'Sha guides you all the way', text: 'Stuck or unsure? Ask Sha, the built-in guide, in your own words.' },
+  { icon: MessageCircleHeart, title: 'Riyu guides you all the way', text: 'Stuck or unsure? Ask Riyu, the built-in guide, in your own words.' },
 ]
 
 export function LoginPage() {

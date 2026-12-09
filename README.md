@@ -11,7 +11,7 @@ A simple, guided web app for your team's extension Git workflow:
 
 **sign in with GitHub → choose a repository → start a new feature *or* continue on an existing branch → upload each folder into its own row → review & save → ask teammates for review**
 
-Inside a repository, a left menu works like a small project-management tool: **Overview** (a board of features: In progress, In review, Done), **Start a new feature**, **Upload new files**, **Update existing files** (replace files a branch already has, folder by folder or one file at a time), **Branches & history** (every branch with who saved last and when, plus a full timeline), **Reviews**, **Help** (the user guide, plus questions and Git words explained), and *My features*. **Sha**, the built-in guide, is always one click away from the round button at the bottom right.
+Inside a repository, a left menu works like a small project-management tool: **Overview** (a board of features: In progress, In review, Done), **Start a new feature**, **Upload new files**, **Update existing files** (replace files a branch already has, folder by folder or one file at a time), **Branches & history** (every branch with who saved last and when, plus a full timeline), **Reviews**, **Help** (the user guide, plus questions and Git words explained), and *My features*. **Riyu**, the built-in guide, is always one click away from the round button at the bottom right.
 
 **New users:** read the [user guide](docs/USER_GUIDE.md), a step-by-step walkthrough with screenshots of how to upload an extension. The same guide is in the app under **User guide** in the left menu.
 
@@ -56,12 +56,12 @@ Team rules are configured in `backend/.env`:
 | `GITHUB_SCOPES` | `repo read:user` | Use `public_repo read:user` if you only work with public repos |
 | `ALLOWED_GITHUB_USERS` | (empty: anyone) | Comma-separated GitHub usernames allowed to sign in. Others are turned away and their token is cancelled. Sign-ins and sign-outs are written to the server log as `[auth] signed in: <login>` |
 
-## Sha, the built-in guide
+## Riyu, the built-in guide
 
-Sha opens from the round button at the bottom right. Users ask in their own words ("I uploaded the wrong file", "how do I send it to my manager?").
+Riyu opens from the round button at the bottom right. Users ask in their own words ("I uploaded the wrong file", "how do I send it to my manager?").
 
-- **Predefined answers:** about 60 questions and answers written for non-technical users. A typed question is matched to them with fuzzy, rarity-weighted keyword matching, entirely in the browser: no AI service, no API key, no cost. Answers suggest follow-up questions and offer buttons that take the user to the right screen. Sha also suggests questions for the page the user is on.
-- **Browse all questions:** the list icon in Sha's header (or the link under the suggestions) shows every question, grouped by subject, with a filter box.
+- **Predefined answers:** about 60 questions and answers written for non-technical users. A typed question is matched to them with fuzzy, rarity-weighted keyword matching, entirely in the browser: no AI service, no API key, no cost. Answers suggest follow-up questions and offer buttons that take the user to the right screen. Riyu also suggests questions for the page the user is on.
+- **Browse all questions:** the list icon in Riyu's header (or the link under the suggestions) shows every question, grouped by subject, with a filter box.
 - **Live answers:** "who made the last change?", "how are my features doing?" and "any open reviews?" are answered from GitHub for the current repository or branch.
 
 The questions and answers live in `shared/src/sha.ts`. To add one, add a topic to `SHA_TOPICS` and put its id in a `SHA_CATEGORIES` group.
@@ -131,7 +131,7 @@ A structure says which folders every project has. Each folder gets its own uploa
 | Activity, read live from GitHub | ✅ |
 | Project-style workspace: left menu, feature board, upload to an existing branch | ✅ |
 | Branches & history: last save per branch (who, when), full commit timeline | ✅ |
-| Sha, the in-app guide: built-in answers and live answers | ✅ |
+| Riyu, the in-app guide: built-in answers and live answers | ✅ |
 | User guide with screenshots (in the app and in docs/USER_GUIDE.md) | ✅ |
 | Plain-language explanations of Git terms throughout; light, dark and system theme; mobile layout | ✅ |
 | RBAC, more providers | Roadmap |

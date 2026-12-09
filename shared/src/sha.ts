@@ -1,14 +1,14 @@
 /**
- * Sha: the in-app guide. This file is the whole knowledge base: a fixed set of
+ * Riyu: the in-app guide. This file is the whole knowledge base: a fixed set of
  * questions and answers that the browser matches instantly (no AI, no server,
- * no cost). To teach Sha something new, add a topic to SHA_TOPICS and put its
+ * no cost). To teach Riyu something new, add a topic to SHA_TOPICS and put its
  * id in a SHA_CATEGORIES group so it shows up in "Browse all questions".
  *
  * Answers use a tiny markdown subset: **bold**, `code`, "- " bullets,
  * "1. " numbered steps and blank lines between paragraphs.
  */
 
-/** Places Sha can take the user. Resolved by the browser for the current repository. */
+/** Places Riyu can take the user. Resolved by the browser for the current repository. */
 export type ShaAction = 'home' | 'overview' | 'new' | 'upload' | 'update' | 'branches' | 'reviews' | 'activity' | 'guide'
 
 export const SHA_ACTION_LABELS: Record<ShaAction, string> = {
@@ -23,7 +23,7 @@ export const SHA_ACTION_LABELS: Record<ShaAction, string> = {
   guide: 'Open the help page',
 }
 
-/** Where the user is, so Sha can suggest the right questions. */
+/** Where the user is, so Riyu can suggest the right questions. */
 export type ShaPage =
   | 'login'
   | 'home'
@@ -433,6 +433,16 @@ export const SHA_TOPICS: ShaTopic[] = [
     pages: ['reviews', 'feature-pr'],
   },
   {
+    id: 'review-number',
+    title: 'What is the “Review #” number on a feature?',
+    keywords: ['review #', 'review number', 'hash number', '# number', 'number on the card', 'pr number', 'pull request number', 'what is #', 'hashtag'],
+    answer:
+      'It’s the number GitHub gives the **review** (a *pull request*) when you click **Ask for review**. Every review in a repository gets the next number: #1, #2, #3…\n\nUse it to point teammates to the right one, e.g. “please look at #19”. Features that haven’t been sent for review yet don’t have a number.',
+    actions: ['reviews'],
+    next: ['ask-review', 'review-status'],
+    pages: ['overview', 'reviews', 'feature-review'],
+  },
+  {
     id: 'changes-requested',
     title: 'The reviewer asked for changes. What do I do?',
     keywords: ['changes requested', 'requested changes', 'fix review', 'reviewer asked', 'feedback fix', 'rejected', 'update review', 'address comments'],
@@ -580,17 +590,17 @@ export const SHA_TOPICS: ShaTopic[] = [
   // ---- Small talk -------------------------------------------------------------------------------
   {
     id: 'hello',
-    title: 'Hi Sha!',
-    keywords: ['hi', 'hello', 'hey', 'hii', 'hiya', 'good morning', 'good afternoon', 'good evening', 'yo', 'namaste', 'vanakkam'],
-    answer: 'Hi there! 👋 I’m **Sha**, your Git-easy guide. Ask me anything, however simple. No question is silly here.',
+    title: 'Hi Riyu!',
+    keywords: ['hi', 'hello', 'hey', 'hii', 'hiya', 'good morning', 'good afternoon', 'good evening', 'yo', 'namaste', 'vanakkam', 'hi riyu', 'hey riyu'],
+    answer: 'Hi there! 👋 I’m **Riyu**, your Git-easy guide. Ask me anything, however simple. No question is silly here.',
     next: ['first-time', 'upload-folder', 'safe'],
   },
   {
     id: 'who-are-you',
     title: 'Who are you?',
-    keywords: ['who are you', 'what are you', 'your name', 'are you human', 'are you a bot', 'sha'],
+    keywords: ['who are you', 'what are you', 'your name', 'are you human', 'are you a bot', 'riyu', 'sha'],
     answer:
-      'I’m **Sha**, the Git-easy guide. I know how every screen works and what all the Git words mean. Ask in your own words. I can also take you to the right page.',
+      'I’m **Riyu**, the Git-easy guide. I know how every screen works and what all the Git words mean. Ask in your own words. I can also take you to the right page.',
     next: ['what-is-this', 'first-time'],
   },
   {
@@ -761,7 +771,7 @@ export const SHA_CATEGORIES: { title: string; ids: string[] }[] = [
   { title: 'Starting work', ids: ['safe', 'new-or-existing', 'start-feature', 'naming', 'structure', 'change-structure', 'find-my-work'] },
   { title: 'Uploading files', ids: ['upload-folder', 'zip', 'single-files', 'file-browser', 'replace-folder', 'update-existing', 'delete-file', 'blocked-files', 'file-too-big'] },
   { title: 'Saving', ids: ['review-save', 'commit-message', 'save-failed', 'teammate-saved', 'conflict', 'behind'] },
-  { title: 'Reviews', ids: ['ask-review', 'reviewer-missing', 'draft', 'review-status', 'changes-requested', 'after-approval', 'delete-branch'] },
+  { title: 'Reviews', ids: ['ask-review', 'review-number', 'reviewer-missing', 'draft', 'review-status', 'changes-requested', 'after-approval', 'delete-branch'] },
   { title: 'History and fixing mistakes', ids: ['history', 'who-changed', 'undo', 'wrong-file'] },
   { title: 'Permissions and teamwork', ids: ['read-only', 'protected', 'same-branch-two-people', 'who-sees', 'how-long', 'activity-page'] },
   { title: 'Account and app', ids: ['sign-out', 'dark-mode', 'mobile', 'data-stored', 'human-help'] },
