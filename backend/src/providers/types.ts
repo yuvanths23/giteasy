@@ -1,5 +1,6 @@
 import type {
   ActivityEntry,
+  ContributionDay,
   Branch,
   CommitResult,
   CommitSummary,
@@ -62,6 +63,8 @@ export interface GitProvider {
   requestReviewers(owner: string, repo: string, number: number, logins: string[]): Promise<PullRequest>
   /** Recent Git activity of a user, read from the provider (nothing is stored by this app) */
   listActivity(login: string): Promise<ActivityEntry[]>
+  /** Daily contribution counts for the last year, as on the user's profile; null when unavailable */
+  contributionCalendar(login: string): Promise<ContributionDay[] | null>
 }
 
 export class ProviderError extends Error {

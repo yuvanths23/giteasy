@@ -1,5 +1,6 @@
 import type {
   ActivityEntry,
+  ContributionDay,
   Branch,
   CommitResult,
   CommitSummary,
@@ -522,8 +523,33 @@ export class GitHubProvider implements GitProvider {
   }
 
   async listActivity(login: string): Promise<ActivityEntry[]> {
-    const events: Json[] = await this.request('GET', `/users/${encodeURIComponent(login)}/events?per_page=100`)
-    return events.map(mapEvent).filter((e): e is ActivityEntry => e !== null)
+    const path = (page: number) => `/users/${encodeURIComponent(login)}/events?per_page=100&page=${page}`
+    const first: Json[] = await this.request('GET', path(1))
+    // GitHub keeps up to 300 events (90 days). Later pages are best effort.
+    const rest: Json[][] =
+      first.length === 100
+        ? await Promise.all([2, 3].map((p) => this.request<Json[]>('GET', path(p)).catch(() => [] as Json[])))
+        : []
+    return [first, ...rest]
+      .flat()
+      .map(mapEvent)
+      .filter((e): e is ActivityEntry => e !== null)
+  }
+
+  async contributionCalendar(): Promise<ContributionDay[] | null> {
+    // The signed-in user's calendar, private contributions included, as on their GitHub profile
+    const query =
+      'query { viewer { contributionsCollection { contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }'
+    try {
+      const data: Json = await this.request('POST', '/graphql', { query })
+      const weeks: Json[] | undefined = data?.data?.viewer?.contributionsCollection?.contributionCalendar?.weeks
+      if (!Array.isArray(weeks)) return null
+      return weeks.flatMap((w) =>
+        (w.contributionDays ?? []).map((d: Json) => ({ date: String(d.date), count: Number(d.contributionCount) || 0 })),
+      )
+    } catch {
+      return null
+    }
   }
 }
 

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   ActivityEntry,
+  ContributionDay,
   AppConfig,
   Branch,
   BranchOverview,
@@ -138,7 +139,7 @@ export const usePull = (f: FeatureCtx) =>
 export const useActivity = () =>
   useQuery({
     queryKey: qk.activity,
-    queryFn: () => api<{ activity: ActivityEntry[] }>('/activity').then((r) => r.activity),
+    queryFn: () => api<{ activity: ActivityEntry[]; calendar: ContributionDay[] | null }>('/activity'),
   })
 
 export function useLogout() {

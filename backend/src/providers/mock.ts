@@ -3,6 +3,7 @@ import { STRUCTURE_FILE, STRUCTURE_PRESETS, serializeStructure } from '@shared/s
 import type {
   ActivityAction,
   ActivityEntry,
+  ContributionDay,
   Branch,
   CommitResult,
   CommitSummary,
@@ -221,6 +222,16 @@ function seed() {
   tpl.people = [ext.people[0]]
 
   // Past activity for the demo user
+  log({ actor: DEMO_USER.login, action: 'pr.merge', repo: 'acme/customer-portal', branch: 'feature-sso-banner', detail: '#9 SSO banner on the login page', at: daysAgo(6, 3) })
+  log({ actor: DEMO_USER.login, action: 'commit.push', repo: 'acme/customer-portal', branch: 'feature-sso-banner', detail: 'fix(sso-banner): spacing on small screens', at: daysAgo(7, 2) })
+  log({ actor: DEMO_USER.login, action: 'pr.open', repo: 'acme/customer-portal', branch: 'feature-sso-banner', detail: '#9 SSO banner on the login page', at: daysAgo(9, 5) })
+  log({ actor: DEMO_USER.login, action: 'commit.push', repo: 'acme/customer-portal', branch: 'feature-sso-banner', detail: 'feat(sso-banner): first version', at: daysAgo(10, 1) })
+  log({ actor: DEMO_USER.login, action: 'branch.create', repo: 'acme/customer-portal', branch: 'feature-sso-banner', detail: 'Created branch feature-sso-banner', at: daysAgo(10, 3) })
+  log({ actor: DEMO_USER.login, action: 'pr.review', repo: 'acme/sdp-extensions', branch: 'feature-sla-timer', detail: 'Reviewed #12 — commented', at: daysAgo(12, 6) })
+  log({ actor: DEMO_USER.login, action: 'branch.delete', repo: 'acme/sdp-extensions', branch: 'feature-ticket-sync', detail: 'Deleted branch feature-ticket-sync', at: daysAgo(13, 2) })
+  log({ actor: DEMO_USER.login, action: 'pr.merge', repo: 'acme/sdp-extensions', branch: 'feature-ticket-sync', detail: '#11 Ticket sync: retry failed syncs', at: daysAgo(13, 3) })
+  log({ actor: DEMO_USER.login, action: 'commit.push', repo: 'acme/sdp-extensions', branch: 'feature-ticket-sync', detail: 'fix(ticket-sync): handle sync failures gracefully', at: daysAgo(15, 4) })
+  log({ actor: DEMO_USER.login, action: 'commit.push', repo: 'demo-developer/extension-templates', branch: 'main', detail: 'docs: add template index', at: daysAgo(21, 2) })
   log({ actor: DEMO_USER.login, action: 'pr.open', repo: 'acme/sdp-extensions', branch: 'feature-asset-tracker-export', detail: '#14 Asset tracker: CSV export', at: daysAgo(2, 1) })
   log({ actor: DEMO_USER.login, action: 'commit.push', repo: 'acme/sdp-extensions', branch: 'feature-asset-tracker-export', detail: 'docs(asset-tracker): document CSV export', at: daysAgo(2, 2) })
   log({ actor: DEMO_USER.login, action: 'commit.push', repo: 'acme/sdp-extensions', branch: 'feature-asset-tracker-export', detail: 'feat(asset-tracker): add CSV export to history panel', at: daysAgo(3, 4) })
@@ -505,6 +516,32 @@ export class MockProvider implements GitProvider {
   }
 
   async listActivity(login: string): Promise<ActivityEntry[]> {
-    return events.filter((e) => e.actor === login).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100)
+    return events.filter((e) => e.actor === login).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 300)
+  }
+
+  async contributionCalendar(login: string): Promise<ContributionDay[] | null> {
+    // A believable, repeatable year: busier on weekdays, with quiet spells
+    let seed = [...login].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+    const rand = () => {
+      seed = (seed + 0x6d2b79f5) >>> 0
+      let t = seed
+      t = Math.imul(t ^ (t >>> 15), t | 1)
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+    const own = new Map<string, number>()
+    for (const e of events) if (e.actor === login) own.set(e.at.slice(0, 10), (own.get(e.at.slice(0, 10)) ?? 0) + 1)
+    const days: ContributionDay[] = []
+    const today = new Date()
+    for (let i = 364; i >= 0; i--) {
+      const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i))
+      const date = d.toISOString().slice(0, 10)
+      const weekend = d.getUTCDay() === 0 || d.getUTCDay() === 6
+      const quiet = Math.floor(i / 23) % 5 === 3
+      const r = rand()
+      const base = quiet || r < (weekend ? 0.8 : 0.3) ? 0 : Math.floor(rand() ** 2 * 9) + 1
+      days.push({ date, count: base + (own.get(date) ?? 0) })
+    }
+    return days
   }
 }

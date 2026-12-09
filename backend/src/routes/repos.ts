@@ -81,7 +81,14 @@ repoRouter.get(
 repoRouter.get(
   '/activity',
   asyncHandler(async (req, res) => {
-    res.json({ activity: await providerFor(req).listActivity(req.auth!.user.login) })
+    const provider = providerFor(req)
+    const login = req.auth!.user.login
+    // The calendar is a nice-to-have: if it fails, the page still shows the activity list
+    const [activity, calendar] = await Promise.all([
+      provider.listActivity(login),
+      provider.contributionCalendar(login).catch(() => null),
+    ])
+    res.json({ activity, calendar })
   }),
 )
 

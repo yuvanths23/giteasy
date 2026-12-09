@@ -220,6 +220,12 @@ export interface ActivityEntry {
   url: string | null
 }
 
+/** One day of the contribution calendar (date is YYYY-MM-DD). */
+export interface ContributionDay {
+  date: string
+  count: number
+}
+
 /** Item in the commit manifest sent alongside multipart file uploads. */
 export interface CommitManifestItem {
   path: string
