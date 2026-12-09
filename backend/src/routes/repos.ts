@@ -7,7 +7,7 @@ import type { BranchOverview, PullSummary } from '@shared/types'
 import { config } from '../config.js'
 import { mapLimit } from '../util.js'
 
-const MAX_OVERVIEW_BRANCHES = 80
+const MAX_OVERVIEW_BRANCHES = 150
 
 export const repoRouter = Router()
 

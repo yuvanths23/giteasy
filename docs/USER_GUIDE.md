@@ -45,13 +45,13 @@ Click the **Repositories** title to fold the list away; the repository you are i
 On the repository's **Overview**, click **Start a new feature**. A *feature* is your own private copy of the code (a branch), so nothing you do affects anyone else until it has been reviewed.
 
 - New extension or new work: **Start a new feature**.
-- Continuing earlier work, or fixing review comments: **Upload to an existing branch** (see [step 11](#11-coming-back-later-or-fixing-review-comments)).
+- Continuing earlier work, or fixing review comments: **Upload new files** or **Update existing files** (see [step 11](#11-coming-back-later-or-fixing-review-comments)).
 
 ![The repository overview](../frontend/public/guide/03-overview.webp)
 
 ## 4. Keep the starting branch
 
-Your feature starts as an exact copy of the *starting branch*. Keep the recommended one (usually `release`) unless your lead has told you otherwise, then click **Continue**.
+Your feature starts as an exact copy of the *starting branch*. Keep the recommended one (usually `release`) unless your lead has told you otherwise. It's the first row of the **New feature** form.
 
 ![Choosing the starting branch](../frontend/public/guide/04-starting-branch.webp)
 
@@ -61,23 +61,23 @@ If nobody has set up the repository yet, you are asked which folders every exten
 
 1. Pick **SDP extension** (Extension widget, Docs and Deluge callback).
 2. Keep **Save it in the repository**, so the whole team shares the same setup.
-3. Click **Continue**.
+3. Click **Use this structure**.
 
 Each folder gets its own upload box later.
 
-> Once the repository is set up, this step is skipped for everyone, so you will usually go straight to step 6.
+> Once the repository is set up, this row just shows the folders, so you will usually skip straight past it.
 
 ![Choosing the folder structure](../frontend/public/guide/14-folder-structure.webp)
 
 ## 6. Choose the extension (project)
 
-Pick the extension you are working on from the list. For a brand-new extension, type its name in the box below the list. Then click **Continue**.
+Under **Project**, keep **Existing project** and pick the extension you are working on. For a brand-new extension, choose **New project** and type its name.
 
 ![Choosing or creating a project](../frontend/public/guide/05-project.webp)
 
 ## 7. Name your feature
 
-Write a short name for the work, such as *SLA timer widget*. Git-easy turns it into the branch name for you (`feature-sla-timer-widget`). Click **Create my feature**.
+Write a short name for the work, such as *SLA timer widget*. Git-easy turns it into the branch name for you (`feature-sla-timer-widget`). Click **Create feature**.
 
 ![Naming the feature](../frontend/public/guide/06-name.webp)
 

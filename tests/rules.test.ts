@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   buildFeatureBranchName,
   checkFileSafety,
+  featureSlug,
+  isFeatureBranch,
   isProtectedBranch,
   joinRepoPath,
   slugifyFeatureName,
@@ -35,6 +37,25 @@ describe('branch naming', () => {
   it('detects protected branches case-insensitively', () => {
     expect(isProtectedBranch('Release', ['main', 'release'])).toBe(true)
     expect(isProtectedBranch('feature-x', ['main', 'release'])).toBe(false)
+  })
+})
+
+describe('feature branches', () => {
+  it('recognises the usual spellings', () => {
+    expect(featureSlug('feature-wrike')).toBe('wrike')
+    expect(featureSlug('feature/redmine-update')).toBe('redmine-update')
+    expect(featureSlug('features/x')).toBe('x')
+    expect(featureSlug('feat/sso')).toBe('sso')
+    expect(featureSlug('Feature/ClickUp')).toBe('ClickUp')
+  })
+  it('honours a custom prefix', () => {
+    expect(featureSlug('ext-asana', 'ext-')).toBe('asana')
+    expect(isFeatureBranch('feature/asana', 'ext-')).toBe(true)
+  })
+  it('leaves other branches alone', () => {
+    expect(isFeatureBranch('main')).toBe(false)
+    expect(isFeatureBranch('backup-before-revert')).toBe(false)
+    expect(isFeatureBranch('feature-')).toBe(false)
   })
 })
 

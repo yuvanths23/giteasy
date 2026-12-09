@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CloudUpload, Lock, Wand2 } from 'lucide-react'
+import { Lock, Wand2 } from 'lucide-react'
 import { commitSubjectHint, slugifyFeatureName, validateCommitMessage } from '@shared/rules'
 import type { CommitRequestManifest, CommitResult } from '@shared/types'
 import { Button, Callout, Term } from '@/components/ui'
@@ -186,7 +186,6 @@ export function CommitForm({ feature, project, selected, headSha, isProtected, o
         className="relative min-w-0 flex-1 overflow-hidden"
         disabled={selected.length === 0 || isProtected || !headSha}
         loading={busy}
-        icon={!busy && <CloudUpload className="h-[18px] w-[18px]" />}
         onClick={submit}
       >
         {busy && (

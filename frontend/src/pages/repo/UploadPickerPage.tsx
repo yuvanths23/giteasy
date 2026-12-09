@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight, FilePen, Lock, Plus, Search, UploadCloud } from 'lucide-react'
-import { Avatar, Button, EmptyState, Skeleton } from '@/components/ui'
+import { FilePen, Lock, Plus, Search, UploadCloud } from 'lucide-react'
+import { Avatar, Button, EmptyState, PageHeader, Pagination, Skeleton } from '@/components/ui'
 import { useBranchOverview, useConfig, useMe } from '@/lib/queries'
 import { StatusText, firstLine } from '@/lib/status'
 import { cn, timeAgo } from '@/lib/utils'
@@ -28,6 +28,8 @@ const MODES = {
   },
 } as const
 
+const PAGE_SIZE = 10
+
 /**
  * Pick an existing branch, then either add new files to it ("upload") or
  * replace files it already has ("update").
@@ -40,42 +42,57 @@ export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) 
   const config = useConfig()
   const overview = useBranchOverview(owner, repo)
   const [q, setQ] = useState('')
+  const [page, setPage] = useState(1)
+  // Branches whose review was merged are finished work: hidden unless asked for
+  const [showFinished, setShowFinished] = useState(false)
   const prefix = config.data?.branchPrefix ?? 'feature-'
   const login = me.data?.user.login
 
-  const { writable, locked } = useMemo(() => {
+  const { writable, locked, finished } = useMemo(() => {
     const all = (overview.data?.branches ?? []).filter((b) => b.name.toLowerCase().includes(q.trim().toLowerCase()))
-    const writable = all
-      .filter((b) => !b.protected && !(b.pull?.merged ?? false))
-      .sort((a, b) => {
-        // mine first, then feature branches, then newest
-        const score = (x: typeof a) => (x.lastCommit?.authorLogin === login ? 2 : 0) + (x.name.startsWith(prefix) ? 1 : 0)
-        return score(b) - score(a) || (b.lastCommit?.date ?? '').localeCompare(a.lastCommit?.date ?? '')
-      })
-    return { writable, locked: all.filter((b) => b.protected) }
-  }, [overview.data, q, login, prefix])
+    const open = all.filter((b) => !b.protected)
+    const finished = open.filter((b) => b.pull?.merged).length
+    const writable = open
+      .filter((b) => showFinished || !b.pull?.merged)
+      // Newest work first
+      .sort((a, b) => (b.lastCommit?.date ?? '').localeCompare(a.lastCommit?.date ?? ''))
+    return { writable, locked: all.filter((b) => b.protected), finished }
+  }, [overview.data, q, showFinished])
+  const pageRows = writable.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
     <div className="w-full px-4 pb-16 pt-8 sm:px-8">
-      <p className="flex items-center gap-2 text-sm font-medium text-muted">
-        <span className={cn('flex h-8 w-8 items-center justify-center rounded-xl', text.tone)}>
-          <text.icon className="h-4 w-4" />
-        </span>
-        {text.task}
-        <span className="text-subtle">· Step 1 of 2: choose the branch</span>
-      </p>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">{text.title}</h1>
-      <p className="mt-2 max-w-3xl text-[15px] text-muted">{text.help}</p>
-      <p className="mt-2 text-sm text-subtle">
-        {update ? 'Adding brand-new files instead? ' : 'Changing files that are already on the branch? '}
-        <Link to={`/repo/${owner}/${repo}/${update ? 'upload' : 'update'}`} className="font-medium text-accent hover:underline">
-          {update ? 'Upload new files' : 'Update existing files'}
-        </Link>
-      </p>
+      <PageHeader
+        title={text.task}
+        icon={
+          <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', text.tone)}>
+            <text.icon className="h-5 w-5" />
+          </span>
+        }
+        info={
+          <>
+            <span className="block font-semibold">{text.title}</span>
+            <span className="mt-1 block text-muted">{text.help}</span>
+          </>
+        }
+        actions={
+          <Link to={`/repo/${owner}/${repo}/${update ? 'upload' : 'update'}`}>
+            <Button variant="secondary">{update ? 'Upload new files instead' : 'Update existing files instead'}</Button>
+          </Link>
+        }
+      />
 
       <div className="relative mt-6">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
-        <input className="input h-12 rounded-2xl pl-11 text-base" placeholder="Search branches…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input
+          className="input h-12 rounded-2xl pl-11 text-base"
+          placeholder="Search branches…"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value)
+            setPage(1)
+          }}
+        />
       </div>
 
       <div className="mt-5">
@@ -98,8 +115,9 @@ export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) 
             </Link>
           </div>
         ) : (
+          <>
           <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
-            {writable.map((b) => {
+            {pageRows.map((b) => {
               const c = b.lastCommit
               const who = c ? (c.authorLogin === login ? 'You' : (c.authorLogin ?? c.authorName)) : null
               return (
@@ -126,14 +144,43 @@ export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) 
                         )}
                       </p>
                     </div>
-                    <span className="hidden shrink-0 items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg opacity-0 transition group-hover:opacity-100 sm:flex">
-                      {text.go} <ArrowRight className="h-3.5 w-3.5" />
+                    <span className="hidden h-9 shrink-0 items-center rounded-xl border border-accent/60 px-4 text-[13px] font-medium text-accent transition group-hover:border-accent group-hover:bg-accent-soft sm:flex">
+                      {text.go}
                     </span>
                   </Link>
                 </li>
               )
             })}
           </ul>
+          <Pagination
+            className="mt-4"
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={writable.length}
+            noun={writable.length === 1 ? 'branch' : 'branches'}
+            onPage={(p) => {
+              setPage(p)
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+          />
+          </>
+        )}
+
+        {finished > 0 && (
+          <p className="mt-4 text-[13px] text-muted">
+            {showFinished
+              ? `Showing ${finished} finished ${finished === 1 ? 'branch' : 'branches'} (review already merged). `
+              : `${finished} finished ${finished === 1 ? 'branch is' : 'branches are'} hidden because ${finished === 1 ? 'its review was' : 'their reviews were'} already merged. `}
+            <button
+              className="font-medium text-accent hover:underline"
+              onClick={() => {
+                setShowFinished((v) => !v)
+                setPage(1)
+              }}
+            >
+              {showFinished ? 'Hide them' : 'Show them'}
+            </button>
+          </p>
         )}
 
         {locked.length > 0 && (

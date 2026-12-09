@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, ExternalLink } from 'lucide-react'
-import { BranchPill, EmptyState, Segmented, Skeleton, Term } from '@/components/ui'
-import { GLOSSARY } from '@/lib/glossary'
+import { BranchPill, EmptyState, PageHeader, Segmented, Skeleton } from '@/components/ui'
 import { useBranches, useMe, usePulls } from '@/lib/queries'
 import { featureStatus } from '@/lib/status'
 import { cn, timeAgo } from '@/lib/utils'
@@ -30,10 +29,15 @@ export function ReviewsPage() {
 
   return (
     <div className="w-full px-4 pb-16 pt-8 sm:px-8">
-      <h1 className="text-3xl font-semibold tracking-tight">Reviews</h1>
-      <p className="mt-2 text-[15px] text-muted">
-        Work waiting for a teammate’s check (<Term tip={GLOSSARY.review}>pull requests</Term>), and what was finished recently.
-      </p>
+      <PageHeader
+        title="Reviews"
+        info={
+          <>
+            Work waiting for a teammate’s check, and what was finished recently. On GitHub these are called{' '}
+            <b>pull requests</b>.
+          </>
+        }
+      />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <Segmented

@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight, GitBranch, Lock, Search, Star } from 'lucide-react'
-import { Avatar, Badge, EmptyState, Segmented, Skeleton } from '@/components/ui'
+import { Avatar, Badge, EmptyState, PageHeader, Pagination, Segmented, Skeleton } from '@/components/ui'
+import { isFeatureBranch } from '@shared/rules'
 import { useBranchOverview, useConfig, useMe } from '@/lib/queries'
 import { StatusText, firstLine } from '@/lib/status'
 import { cn, timeAgo } from '@/lib/utils'
 
 type Filter = 'all' | 'features' | 'protected'
+
+const PAGE_SIZE = 10
 
 /** Every branch with who saved last and when; click through to its history. */
 export function BranchesPage() {
@@ -16,6 +19,7 @@ export function BranchesPage() {
   const overview = useBranchOverview(owner, repo)
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  const [page, setPage] = useState(1)
   const prefix = config.data?.branchPrefix ?? 'feature-'
   const login = me.data?.user.login
 
@@ -23,14 +27,23 @@ export function BranchesPage() {
     () =>
       (overview.data?.branches ?? [])
         .filter((b) => b.name.toLowerCase().includes(q.trim().toLowerCase()))
-        .filter((b) => (filter === 'features' ? b.name.startsWith(prefix) : filter === 'protected' ? b.protected : true)),
+        .filter((b) => (filter === 'features' ? isFeatureBranch(b.name, prefix) : filter === 'protected' ? b.protected : true)),
     [overview.data, q, filter, prefix],
   )
+  // Back to the first page whenever the list changes
+  const [seen, setSeen] = useState(rows)
+  if (seen !== rows) {
+    setSeen(rows)
+    setPage(1)
+  }
+  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
     <div className="w-full px-4 pb-16 pt-8 sm:px-8">
-      <h1 className="text-3xl font-semibold tracking-tight">Branches & history</h1>
-      <p className="mt-2 text-[15px] text-muted">Every branch, who saved to it last and when. Click a branch to see its full timeline.</p>
+      <PageHeader
+        title="Branches & history"
+        info="Every branch, who saved to it last and when. Click a branch to see its full timeline."
+      />
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
@@ -68,7 +81,7 @@ export function BranchesPage() {
               <span />
             </div>
             <ul className="divide-y divide-border">
-              {rows.map((b) => {
+              {pageRows.map((b) => {
                 const c = b.lastCommit
                 const who = c ? (c.authorLogin === login ? 'You' : (c.authorLogin ?? c.authorName)) : '—'
                 return (
@@ -108,7 +121,18 @@ export function BranchesPage() {
             </ul>
           </div>
         )}
-        {overview.data?.truncated && <p className="mt-3 text-xs text-subtle">Showing the first 80 branches.</p>}
+        <Pagination
+          className="mt-4"
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={rows.length}
+          noun={rows.length === 1 ? 'branch' : 'branches'}
+          onPage={(p) => {
+            setPage(p)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        />
+        {overview.data?.truncated && <p className="mt-3 text-xs text-subtle">Showing the first 150 branches.</p>}
       </div>
     </div>
   )

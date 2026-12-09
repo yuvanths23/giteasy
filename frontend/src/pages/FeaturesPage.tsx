@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Plus, Search, X } from 'lucide-react'
-import { Avatar, Button, Callout, EmptyState, Segmented, Skeleton } from '@/components/ui'
+import { Avatar, Button, Callout, EmptyState, PageHeader, Segmented, Skeleton } from '@/components/ui'
 import { featureHref, humanizeBranch } from '@/lib/links'
 import { useConfig, useFeatures, useMe } from '@/lib/queries'
 import { BOARD_COLUMNS, byLatest, featureStatus, firstLine, type FeatureStage } from '@/lib/status'
@@ -75,14 +75,12 @@ export function FeaturesPage() {
         </p>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight">
-            <span className={cn('h-3 w-3 rounded-full', column.bar)} />
-            {column.title}
-          </h1>
-          <p className="mt-1 text-[15px] text-muted">{column.hint}. Newest work first.</p>
-        </div>
+      <PageHeader
+        className="mt-6"
+        title={column.title}
+        icon={<span className={cn('h-3 w-3 shrink-0 rounded-full', column.bar)} />}
+        info={`${column.hint}. Newest work first.`}
+        actions={
         <Segmented
           value={who}
           onChange={(v) => set('who', v)}
@@ -91,7 +89,8 @@ export function FeaturesPage() {
             { value: 'all', label: 'Everyone' },
           ]}
         />
-      </div>
+        }
+      />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-1.5 overflow-x-auto" role="tablist">

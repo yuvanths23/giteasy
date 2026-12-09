@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight, BookOpen, Expand, Lightbulb, LifeBuoy, X } from 'lucide-react'
+import { BookOpen, Expand, Lightbulb, LifeBuoy, X } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { useConfig } from '@/lib/queries'
 import { cn } from '@/lib/utils'
@@ -67,7 +67,7 @@ export function UserGuidePage() {
       ),
       points: [
         <>New extension or new work → <b>Start a new feature</b>.</>,
-        <>Continuing earlier work, or fixing review comments → <b>Upload to an existing branch</b> (see “Coming back later” below).</>,
+        <>Continuing earlier work, or fixing review comments → <b>Upload new files</b> or <b>Update existing files</b> (see “Coming back later” below).</>,
       ],
       shots: [{ src: '/guide/03-overview.webp', alt: 'The repository overview with the Start a new feature tile' }],
     },
@@ -77,7 +77,7 @@ export function UserGuidePage() {
       body: (
         <>
           Your feature starts as an exact copy of the starting branch. Keep the recommended one (<b>{base}</b>) unless your
-          lead told you otherwise, then click <b>Continue</b>.
+          lead told you otherwise. It’s the first row of the <b>New feature</b> form.
         </>
       ),
       shots: [{ src: '/guide/04-starting-branch.webp', alt: 'Choosing the starting branch' }],
@@ -85,14 +85,14 @@ export function UserGuidePage() {
     {
       id: 'folders',
       title: 'First time only: choose the folders',
-      body: 'If nobody has set up this repository yet, you are asked which folders every extension has. For SDP extensions, pick “SDP extension” (Extension widget, Docs and Deluge callback), keep “Save it in the repository” so the whole team shares it, and continue. Each folder gets its own upload box later.',
-      tip: 'Once it is set up, this step is skipped for everyone, so you will usually go straight to the next step.',
+      body: 'If nobody has set up this repository yet, you are asked which folders every extension has. For SDP extensions, pick “SDP extension” (Extension widget, Docs and Deluge callback), keep “Save it in the repository” so the whole team shares it, then click Use this structure. Each folder gets its own upload box later.',
+      tip: 'Once it is set up, this row just shows the folders, so you will usually skip straight past it.',
       shots: [{ src: '/guide/14-folder-structure.webp', alt: 'Choosing the folder structure for a repository' }],
     },
     {
       id: 'project',
       title: 'Choose the extension (project)',
-      body: 'Pick the extension you are working on from the list. For a brand-new extension, type its name under “Or create a new one”. Then click Continue.',
+      body: 'Under Project, keep “Existing project” and pick the extension you are working on. For a brand-new extension, choose “New project” and type its name.',
       shots: [{ src: '/guide/05-project.webp', alt: 'Choosing or creating a project' }],
     },
     {
@@ -101,7 +101,7 @@ export function UserGuidePage() {
       body: (
         <>
           Write a short name for the work, like “SLA timer widget”. The app turns it into the branch name (
-          <code className="mono text-[12px]">{prefix}…</code>). Click <b>Create my feature</b>.
+          <code className="mono text-[12px]">{prefix}…</code>). Click <b>Create feature</b>.
         </>
       ),
       shots: [{ src: '/guide/06-name.webp', alt: 'Naming the feature' }],
@@ -220,7 +220,7 @@ export function UserGuidePage() {
             </Link>
             <Link to={inRepo ? `${inRepo}/new` : '/'} state={inRepo ? undefined : { pickRepo: true }}>
               <Button variant="primary">
-                {inRepo ? 'Start a new feature' : 'Choose a repository'} <ArrowRight className="h-4 w-4" />
+                {inRepo ? 'Start a new feature' : 'Choose a repository'}
               </Button>
             </Link>
           </div>

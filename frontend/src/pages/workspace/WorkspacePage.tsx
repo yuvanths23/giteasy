@@ -4,19 +4,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowRight,
   Check,
   CloudUpload,
   ExternalLink,
   FilePen,
   Folder,
-  FolderTree,
   History,
   RefreshCw,
-  Send,
   Settings2,
 } from 'lucide-react'
-import { isProtectedBranch, joinRepoPath } from '@shared/rules'
+import { featureSlug, isProtectedBranch, joinRepoPath } from '@shared/rules'
 import { guessProject, listProjects } from '@shared/structure'
 import type { CommitResult, ExtensionStructure } from '@shared/types'
 import { Badge, BranchPill, Button, Callout, EmptyState, Modal, Skeleton, Term } from '@/components/ui'
@@ -131,7 +128,7 @@ export function FeaturePage() {
     if (projectParam) return projectParam
     const fromChanges = guessProject(structure, history.data?.comparison?.files ?? [])
     if (fromChanges) return fromChanges
-    const slug = branch.startsWith(prefix) ? branch.slice(prefix.length) : branch
+    const slug = featureSlug(branch, prefix) ?? branch
     const known = listProjects(structure, dirs)
     return known.find((p) => slug === p || slug.startsWith(`${p}-`)) ?? null
   }, [structure, projectParam, history.data, branch, prefix, dirs])
@@ -617,7 +614,7 @@ export function FeaturePage() {
               <p className="truncate text-xs text-muted">Not saved yet. Review them, then save to GitHub.</p>
             </div>
             <Button variant="primary" size="lg" onClick={() => setTab('review')}>
-              Review &amp; save <ArrowRight className="h-4 w-4" />
+              Review &amp; save
             </Button>
           </div>
         </div>
@@ -734,7 +731,6 @@ export function FeaturePage() {
               )}
               <Button
                 variant="primary"
-                icon={prOpen ? <FolderTree className="h-4 w-4" /> : <Send className="h-4 w-4" />}
                 onClick={() => {
                   setCommitted(null)
                   setTab('pr')

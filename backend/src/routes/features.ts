@@ -7,6 +7,7 @@ import {
   MAX_FILES_PER_COMMIT,
   buildFeatureBranchName,
   checkFileSafety,
+  isFeatureBranch,
   isProtectedBranch,
   normalizeRepoPath,
   validateCommitMessage,
@@ -109,6 +110,9 @@ async function commitStructure(provider: GitProvider, owner: string, repo: strin
 
 // ---- List & create ------------------------------------------------------------------
 
+/** Each feature costs one commit lookup per page load, so the list is capped */
+const MAX_FEATURES = 150
+
 featureRouter.get(
   BASE,
   asyncHandler(async (req, res) => {
@@ -117,8 +121,8 @@ featureRouter.get(
     const me = req.auth!.user.login
     const [branches, pulls] = await Promise.all([provider.listBranches(owner, repo), provider.listPulls(owner, repo)])
     const features = branches
-      .filter((b) => b.name.startsWith(config.branchPrefix) && !isProtectedBranch(b.name, config.protectedBranches))
-      .slice(0, 60)
+      .filter((b) => isFeatureBranch(b.name, config.branchPrefix) && !isProtectedBranch(b.name, config.protectedBranches))
+      .slice(0, MAX_FEATURES)
     const summaries: FeatureSummary[] = await mapLimit(features, 6, async (b) => {
       const lastCommit = await provider.getCommit(owner, repo, b.sha).catch(() => null)
       const pull = pulls.find((p) => p.head === b.name && p.state === 'open') ?? pulls.find((p) => p.head === b.name) ?? null

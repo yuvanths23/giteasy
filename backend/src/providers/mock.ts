@@ -193,6 +193,48 @@ function seed() {
   })
   ext.branches.set('feature-sla-timer', tb)
 
+  // More teammates' branches, in both "feature-" and "feature/" spellings, so lists need more than one page
+  const more: [string, string, string, number][] = [
+    ['feature/clickup-update', 'Update ClickUp widget and help documentation', 'Priya Raman', 2],
+    ['feature/redmine-update', 'Update Redmine widget and help documentation', 'Priya Raman', 4],
+    ['feature-newrelic', 'Uploading New-Relic widget files', 'Arjun Mehta', 6],
+    ['feature/datadog-callback-update', 'Add updated Datadog callback function', 'Sam Kim', 9],
+    ['feature-trello', 'Add Trello extension', DEMO_USER.login, 11],
+    ['feature-snowflake-extension', 'Uploading the snowflake codes version 1', 'Lena Ortiz', 14],
+    ['feature-freshservice-extension', 'Uploading the widget and helpdoc', 'Arjun Mehta', 17],
+    ['feature-splunk-extension', 'Uploading the latest callback version 2', 'Sam Kim', 20],
+    ['feature/asana-extension', 'Update Asana extension and help documentation', 'Priya Raman', 23],
+    ['backup-before-revert', 'Updated README', 'Arjun Mehta', 40],
+  ]
+  for (const [name, message, author, days] of more) {
+    const slug = name.replace(/^feature[-/]/, '')
+    const sha = addCommit(ext, head, message, author, daysAgo(days, 2), (f) => {
+      set(f, `extensions/${slug}/docs/README.md`, `# ${slug}\n\n${message}\n`)
+    })
+    ext.branches.set(name, sha)
+  }
+  // One finished feature whose branch was never deleted
+  ext.pulls.push({
+    number: 9,
+    title: 'Asana extension',
+    body: 'Adds the Asana extension.',
+    state: 'closed',
+    merged: true,
+    draft: false,
+    htmlUrl: '#',
+    head: 'feature/asana-extension',
+    base: 'release',
+    createdAt: daysAgo(25),
+    updatedAt: daysAgo(22),
+    author: 'priya-raman',
+    mergeable: null,
+    reviews: [],
+    requestedReviewers: [],
+    comments: 0,
+    commits: 1,
+    changedFiles: 1,
+  })
+
   ext.people = [
     { login: DEMO_USER.login, name: DEMO_USER.name, avatarUrl: DEMO_USER.avatarUrl, role: 'write' },
     { login: 'priya-raman', name: 'Priya Raman', avatarUrl: null, role: 'admin' },

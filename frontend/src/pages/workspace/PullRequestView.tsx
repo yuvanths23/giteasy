@@ -13,7 +13,6 @@ import {
   GitPullRequestDraft,
   MessageSquare,
   RefreshCw,
-  Send,
   Upload,
   UserPlus,
   XCircle,
@@ -338,7 +337,6 @@ function CreatePullForm({ feature: workspace }: { feature: FeatureCtx }) {
           <Button
             variant="success"
             size="lg"
-            icon={<Send className="h-[18px] w-[18px]" />}
             loading={create.isPending}
             disabled={noCommits || title.trim().length < 3}
             onClick={() => create.mutate()}

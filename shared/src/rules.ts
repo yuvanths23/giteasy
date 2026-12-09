@@ -55,6 +55,24 @@ export function isProtectedBranch(name: string, protectedBranches: string[]): bo
   return protectedBranches.some((p) => p.toLowerCase() === name.toLowerCase())
 }
 
+/** Spellings teams use for feature branches, besides the configured prefix. */
+const FEATURE_PREFIXES = ['feature-', 'feature/', 'features/', 'feat/', 'feat-']
+
+/**
+ * The part of a feature branch's name after its prefix ("feature/clickup-update" -> "clickup-update"),
+ * or null when the branch isn't a feature branch.
+ */
+export function featureSlug(name: string, prefix = 'feature-'): string | null {
+  const lower = name.toLowerCase()
+  const match = [prefix, ...FEATURE_PREFIXES]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .find((p) => lower.startsWith(p.toLowerCase()) && name.length > p.length)
+  return match ? name.slice(match.length) : null
+}
+
+export const isFeatureBranch = (name: string, prefix = 'feature-') => featureSlug(name, prefix) !== null
+
 // ---------------------------------------------------------------------------
 // Repository paths
 // ---------------------------------------------------------------------------

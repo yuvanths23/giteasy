@@ -1,5 +1,7 @@
 /** Links and names used across the app. */
 
+import { featureSlug } from '@shared/rules'
+
 export const repoHref = (owner: string, repo: string) => `/repo/${owner}/${repo}`
 
 export const featureHref = (owner: string, repo: string, branch: string, params?: Record<string, string | null | undefined>) => {
@@ -9,9 +11,9 @@ export const featureHref = (owner: string, repo: string, branch: string, params?
   return `${repoHref(owner, repo)}/feature/${encodeURIComponent(branch)}${qs ? `?${qs}` : ''}`
 }
 
-/** "feature-ticket-sync-v2" -> "Ticket sync v2" */
+/** "feature-ticket-sync-v2" or "feature/ticket-sync-v2" -> "Ticket sync v2" */
 export function humanizeBranch(branch: string, prefix = 'feature-'): string {
-  const s = (branch.startsWith(prefix) ? branch.slice(prefix.length) : branch).replace(/[-_/]+/g, ' ').trim()
+  const s = (featureSlug(branch, prefix) ?? branch).replace(/[-_/]+/g, ' ').trim()
   return s ? s[0].toUpperCase() + s.slice(1) : branch
 }
 

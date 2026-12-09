@@ -41,7 +41,7 @@ function ThemeSwitch() {
     { v: 'dark', icon: Moon, label: 'Dark' },
   ]
   return (
-    <div className="flex rounded-lg border border-border bg-surface-2 p-0.5" role="radiogroup" aria-label="Theme">
+    <div className="pressed flex rounded-lg border border-border bg-surface-2 p-0.5" role="radiogroup" aria-label="Theme">
       {opts.map(({ v, icon: Icon, label }) => (
         <button
           key={v}
@@ -55,6 +55,33 @@ function ThemeSwitch() {
           )}
         >
           <Icon className="h-3.5 w-3.5" />
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function LookSwitch() {
+  const { look, setLook } = useTheme()
+  return (
+    <div className="pressed flex rounded-lg border border-border bg-surface-2 p-0.5" role="radiogroup" aria-label="Look">
+      {(
+        [
+          ['clay', 'Clay'],
+          ['classic', 'Classic'],
+        ] as const
+      ).map(([v, label]) => (
+        <button
+          key={v}
+          role="radio"
+          aria-checked={look === v}
+          onClick={() => setLook(v)}
+          className={cn(
+            'flex flex-1 items-center justify-center rounded-md px-2 py-1 text-xs transition-colors',
+            look === v ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg',
+          )}
+        >
           {label}
         </button>
       ))}
@@ -102,8 +129,14 @@ function UserMenu({ user, provider }: { user: User; provider: 'github' | 'demo' 
               </p>
             </div>
           </div>
-          <div className="px-2.5 pb-2 pt-1">
+          <div className="space-y-2 px-2.5 pb-2 pt-1">
             <ThemeSwitch />
+            <div className="flex items-center gap-2">
+              <span className="w-10 text-xs text-subtle">Look</span>
+              <div className="flex-1">
+                <LookSwitch />
+              </div>
+            </div>
           </div>
           <div className="my-1 h-px bg-border" />
           <Link
@@ -126,7 +159,7 @@ function UserMenu({ user, provider }: { user: User; provider: 'github' | 'demo' 
           <button
             role="menuitem"
             onClick={() => logout.mutate()}
-            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-deleted hover:bg-deleted-soft"
           >
             <LogOut className="h-4 w-4" /> Sign out
           </button>

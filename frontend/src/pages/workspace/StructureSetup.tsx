@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Check, FolderTree, GripVertical, HardDrive, Plus, Sparkles, Trash2, Users, X } from 'lucide-react'
+import { AlertTriangle, Check, FolderTree, GripVertical, HardDrive, Plus, Sparkles, Trash2, Users } from 'lucide-react'
 import type { ExtensionStructure, StructureFolder } from '@shared/types'
 import {
   STRUCTURE_FILE,
@@ -310,7 +310,7 @@ export function StructureSetup({
           {doneLabel}
         </Button>
         {onCancel && (
-          <Button variant="secondary" size="lg" icon={<X className="h-4 w-4" />} onClick={onCancel}>
+          <Button variant="secondary" size="lg" onClick={onCancel}>
             Cancel
           </Button>
         )}

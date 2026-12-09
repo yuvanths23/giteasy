@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Info, Loader2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Info, Loader2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // ---- Button ----------------------------------------------------------------
@@ -16,9 +16,9 @@ const variants: Record<Variant, string> = {
   success: 'bg-added text-white hover:bg-added/90 shadow-sm',
 }
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-2.5 text-[13px] gap-1.5',
-  md: 'h-9 px-3.5 text-sm gap-2',
-  lg: 'h-11 px-5 text-[15px] gap-2',
+  sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-lg',
+  md: 'h-9 px-4 text-sm gap-2 rounded-[10px]',
+  lg: 'h-10 px-5 text-[15px] gap-2 rounded-xl',
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -37,7 +37,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-lg font-medium transition-all',
+        'btn inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium transition-all',
+        `btn-${variant}`,
         'active:scale-[.98] disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
         sizes[size],
@@ -352,6 +353,95 @@ export function Term({ children, tip, className }: { children: ReactNode; tip: R
   )
 }
 
+/**
+ * A screen's name, with its explanation behind a small info icon, and optional actions on the right.
+ */
+export function PageHeader({
+  title,
+  info,
+  icon,
+  actions,
+  className,
+}: {
+  title: ReactNode
+  info?: ReactNode
+  icon?: ReactNode
+  actions?: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn('flex flex-wrap items-center justify-between gap-3', className)}>
+      <h1 className="flex min-w-0 items-center gap-3 text-3xl font-semibold tracking-tight">
+        {icon}
+        <span className="min-w-0">{info ? <Term tip={info}>{title}</Term> : title}</span>
+      </h1>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  )
+}
+
+/** Page numbers with previous / next, and which rows are on screen. */
+export function Pagination({
+  page,
+  pageSize,
+  total,
+  onPage,
+  noun = 'items',
+  className,
+}: {
+  page: number
+  pageSize: number
+  total: number
+  onPage: (page: number) => void
+  noun?: string
+  className?: string
+}) {
+  const pages = Math.max(1, Math.ceil(total / pageSize))
+  if (total <= pageSize) return null
+  const from = (page - 1) * pageSize + 1
+  const to = Math.min(total, page * pageSize)
+  // First, last, and two either side of the current page, with gaps in between
+  const shown = [...new Set([1, pages, page - 1, page, page + 1].filter((p) => p >= 1 && p <= pages))].sort((a, b) => a - b)
+  const btn = 'flex h-9 min-w-9 items-center justify-center rounded-xl px-2.5 text-sm transition-colors'
+  return (
+    <nav className={cn('flex flex-wrap items-center justify-between gap-3', className)} aria-label="Pages">
+      <p className="text-[13px] text-muted">
+        Showing <span className="font-medium text-fg">{from}–{to}</span> of {total} {noun}
+      </p>
+      <div className="flex items-center gap-1">
+        <button
+          className={cn(btn, 'text-muted hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-40')}
+          disabled={page <= 1}
+          onClick={() => onPage(page - 1)}
+          aria-label="Previous page"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        {shown.map((p, i) => (
+          <span key={p} className="flex items-center gap-1">
+            {i > 0 && p - shown[i - 1] > 1 && <span className="px-1 text-subtle">…</span>}
+            <button
+              className={cn(btn, p === page ? 'bg-accent font-semibold text-accent-fg' : 'text-muted hover:bg-surface-2 hover:text-fg')}
+              aria-current={p === page ? 'page' : undefined}
+              onClick={() => onPage(p)}
+            >
+              {p}
+            </button>
+          </span>
+        ))}
+        <button
+          className={cn(btn, 'text-muted hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-40')}
+          disabled={page >= pages}
+          onClick={() => onPage(page + 1)}
+          aria-label="Next page"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+    </nav>
+  )
+}
+
 /** Numbered circle used by the guided steps. */
 export function StepDot({ n, done, active }: { n: number; done?: boolean; active?: boolean }) {
   return (
@@ -384,7 +474,7 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div className={cn('inline-flex rounded-xl border border-border bg-surface-2 p-1', className)} role="radiogroup">
+    <div className={cn('pressed inline-flex rounded-xl border border-border bg-surface-2 p-1', className)} role="radiogroup">
       {options.map((o) => (
         <button
           key={o.value}

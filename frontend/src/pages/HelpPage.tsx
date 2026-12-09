@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
-import { Button } from '@/components/ui'
+import { Button, PageHeader } from '@/components/ui'
 import { GLOSSARY } from '@/lib/glossary'
 import { useConfig } from '@/lib/queries'
 
@@ -72,10 +72,10 @@ export function HelpPage() {
 
   return (
     <div className="w-full px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Help: how it works</h1>
-      <p className="mt-1.5 text-[15px] text-muted">
-        Your team’s workflow (feature branch → review → {base}) without typing a single Git command.
-      </p>
+      <PageHeader
+        title="Help"
+        info={<>How it works: your team’s workflow (feature branch → review → {base}) without typing a single Git command.</>}
+      />
       <Link
         to="../guide"
         relative="path"
