@@ -3,7 +3,7 @@ import { Link, NavLink, useMatch } from 'react-router-dom'
 import { Activity, BookOpen, ExternalLink, LayoutDashboard, LifeBuoy, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import type { User } from '@shared/types'
 import { useLogout } from '@/lib/queries'
-import { useTheme, type ThemePref } from '@/lib/theme'
+import { LOOKS, useTheme, type Look, type ThemePref } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { Avatar, Badge } from './ui'
 
@@ -62,29 +62,30 @@ function ThemeSwitch() {
   )
 }
 
+const LOOK_LABELS: Record<Look, string> = { classic: 'Classic', flat: 'Flat', tonal: 'Tonal', glass: 'Glass', bold: 'Bold' }
+
+/** Try-out switch for the visual style. Each look restyles the whole app through CSS variables. */
 function LookSwitch() {
   const { look, setLook } = useTheme()
   return (
-    <div className="pressed flex rounded-lg border border-border bg-surface-2 p-0.5" role="radiogroup" aria-label="Look">
-      {(
-        [
-          ['clay', 'Clay'],
-          ['classic', 'Classic'],
-        ] as const
-      ).map(([v, label]) => (
-        <button
-          key={v}
-          role="radio"
-          aria-checked={look === v}
-          onClick={() => setLook(v)}
-          className={cn(
-            'flex flex-1 items-center justify-center rounded-md px-2 py-1 text-xs transition-colors',
-            look === v ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg',
-          )}
-        >
-          {label}
-        </button>
-      ))}
+    <div>
+      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-subtle">Look</p>
+      <div className="grid grid-cols-5 gap-1" role="radiogroup" aria-label="Look">
+        {LOOKS.map((l) => (
+          <button
+            key={l}
+            role="radio"
+            aria-checked={look === l}
+            onClick={() => setLook(l)}
+            className={cn(
+              'rounded-md border px-1 py-1 text-[11px] font-medium transition-colors',
+              look === l ? 'border-accent bg-accent-soft text-accent' : 'border-border text-muted hover:bg-surface-2 hover:text-fg',
+            )}
+          >
+            {LOOK_LABELS[l]}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -118,7 +119,7 @@ function UserMenu({ user, provider }: { user: User; provider: 'github' | 'demo' 
         <span className="hidden text-sm font-medium sm:inline">{user.login}</span>
       </button>
       {open && (
-        <div role="menu" className="card absolute right-0 top-full z-40 mt-2 w-64 animate-scale-in p-1.5 shadow-pop">
+        <div role="menu" className="card absolute right-0 top-full z-40 mt-2 w-72 animate-scale-in p-1.5 shadow-pop">
           <div className="flex items-center gap-3 px-2.5 py-2">
             <Avatar src={user.avatarUrl} name={user.login} size={36} />
             <div className="min-w-0">
@@ -129,14 +130,9 @@ function UserMenu({ user, provider }: { user: User; provider: 'github' | 'demo' 
               </p>
             </div>
           </div>
-          <div className="space-y-2 px-2.5 pb-2 pt-1">
+          <div className="space-y-3 px-2.5 pb-2 pt-1">
             <ThemeSwitch />
-            <div className="flex items-center gap-2">
-              <span className="w-10 text-xs text-subtle">Look</span>
-              <div className="flex-1">
-                <LookSwitch />
-              </div>
-            </div>
+            <LookSwitch />
           </div>
           <div className="my-1 h-px bg-border" />
           <Link
@@ -196,7 +192,7 @@ export function AppShell({ user, provider, children }: { user: User; provider: '
           Demo mode: you are working with sample repositories that live in memory. Nothing is sent to GitHub.
         </div>
       )}
-      <header className="z-30 shrink-0 border-b border-border bg-surface/80 backdrop-blur-md">
+      <header className="app-header z-30 shrink-0 border-b border-border bg-surface/80 backdrop-blur-md">
         <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
           <Link to="/" aria-label="Home">
             <Logo />

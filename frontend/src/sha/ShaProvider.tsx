@@ -71,6 +71,8 @@ interface ShaCtx {
   open: boolean
   setOpen: (o: boolean) => void
   ask: (question: string) => void
+  /** A page with the left menu shows Riyu there; call this while it is on screen (returns the undo) */
+  dock: () => () => void
 }
 
 const Ctx = createContext<ShaCtx | null>(null)
@@ -289,7 +291,14 @@ export function ShaProvider({ children }: { children: ReactNode }) {
     navigate(to[a])
   }
 
-  const value = useMemo(() => ({ open, setOpen, ask: (q: string) => ask(q) }), [open, setOpen, ask])
+  // How many left menus are showing Riyu right now
+  const [docks, setDocks] = useState(0)
+  const dock = useCallback(() => {
+    setDocks((n) => n + 1)
+    return () => setDocks((n) => n - 1)
+  }, [])
+
+  const value = useMemo(() => ({ open, setOpen, ask: (q: string) => ask(q), dock }), [open, setOpen, ask, dock])
 
   return (
     <Ctx.Provider value={value}>
@@ -304,6 +313,7 @@ export function ShaProvider({ children }: { children: ReactNode }) {
         onAsk={ask}
         onAction={go}
         onReset={() => setMsgs([])}
+        docked={docks > 0}
       />
     </Ctx.Provider>
   )
@@ -336,6 +346,7 @@ function ShaPanel({
   onAsk,
   onAction,
   onReset,
+  docked,
 }: {
   open: boolean
   setOpen: (o: boolean) => void
@@ -346,6 +357,7 @@ function ShaPanel({
   onAsk: (q: string, topicId?: string) => void
   onAction: (a: ShaAction) => void
   onReset: () => void
+  docked?: boolean
 }) {
   const [input, setInput] = useState('')
   const [browsing, setBrowsing] = useState(false)
@@ -396,7 +408,7 @@ function ShaPanel({
     <>
       {/* Launcher */}
       {!open && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-end gap-3" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+        <div className={cn('fixed bottom-5 right-5 z-50 flex items-end gap-3', docked && 'md:hidden')} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
           {hover && (
             <button
               onClick={() => setOpen(true)}

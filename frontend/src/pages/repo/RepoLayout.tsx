@@ -9,6 +9,8 @@ import { useBranches, useConfig, useFeatures, usePulls } from '@/lib/queries'
 import { featureStatus } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import { featureHref, humanizeBranch } from '@/lib/links'
+import { ShaAvatar } from '@/sha/ShaAvatar'
+import { useSha } from '@/sha/ShaProvider'
 
 interface Item {
   to: string
@@ -72,6 +74,9 @@ function Collapsible({ id, title, count, active, children }: { id: string; title
 export function RepoLayout() {
   const { owner = '', repo = '' } = useParams()
   const location = useLocation()
+  const sha = useSha()
+  const { dock } = sha
+  useEffect(() => dock(), [dock])
   const config = useConfig()
   const branches = useBranches(owner, repo)
   const features = useFeatures(owner, repo)
@@ -110,7 +115,7 @@ export function RepoLayout() {
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       {/* Left pane */}
-      <aside className="hidden w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/50 md:flex">
+      <aside className="app-rail hidden w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/50 md:flex">
         <nav className="space-y-5 p-3">
           <div className="border-b border-border pb-4">
             <RepoRailSection owner={owner} repo={repo} autoOpen={pickRepo} />
@@ -160,6 +165,22 @@ export function RepoLayout() {
           </Collapsible>
         </nav>
 
+        {/* Riyu lives here on wide screens, always one click away */}
+        <div className="sticky bottom-0 mt-auto border-t border-border bg-surface/90 p-3 backdrop-blur">
+          <button
+            onClick={() => sha.setOpen(true)}
+            className={cn(
+              'flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors',
+              sha.open ? 'border-accent/50 bg-accent-soft' : 'border-border bg-surface hover:border-accent/40 hover:bg-surface-2',
+            )}
+          >
+            <ShaAvatar size={34} blink />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">Ask Riyu</span>
+              <span className="block truncate text-xs text-muted">Your guide, for any question</span>
+            </span>
+          </button>
+        </div>
       </aside>
 
       {/* Mobile menu */}

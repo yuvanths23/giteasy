@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { FilePen, Lock, Plus, Search, UploadCloud } from 'lucide-react'
-import { Avatar, Button, EmptyState, PageHeader, Pagination, Skeleton } from '@/components/ui'
+import { Avatar, Button, EmptyState, IconButton, PageHeader, PagerCompact, SearchRow, Skeleton } from '@/components/ui'
 import { useBranchOverview, useConfig, useMe } from '@/lib/queries'
 import { StatusText, firstLine } from '@/lib/status'
 import { cn, timeAgo } from '@/lib/utils'
@@ -42,6 +42,7 @@ export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) 
   const config = useConfig()
   const overview = useBranchOverview(owner, repo)
   const [q, setQ] = useState('')
+  const [searching, setSearching] = useState(false)
   const [page, setPage] = useState(1)
   // Branches whose review was merged are finished work: hidden unless asked for
   const [showFinished, setShowFinished] = useState(false)
@@ -76,26 +77,24 @@ export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) 
           </>
         }
         actions={
-          <Link to={`/repo/${owner}/${repo}/${update ? 'upload' : 'update'}`}>
-            <Button variant="secondary">{update ? 'Upload new files instead' : 'Update existing files instead'}</Button>
-          </Link>
+          <>
+            <PagerCompact
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={writable.length}
+              onPage={(p) => {
+                setPage(p)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            />
+            <IconButton label="Search branches" active={searching || Boolean(q)} onClick={() => setSearching((s) => !s)}>
+              <Search />
+            </IconButton>
+          </>
         }
       />
 
-      <div className="relative mt-6">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
-        <input
-          className="input h-12 rounded-2xl pl-11 text-base"
-          placeholder="Search branches…"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value)
-            setPage(1)
-          }}
-        />
-      </div>
-
-      <div className="mt-5">
+      <div className="mt-6">
         {overview.isLoading ? (
           <div className="space-y-2">
             {[0, 1, 2].map((i) => (
@@ -104,7 +103,7 @@ export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) 
           </div>
         ) : overview.isError ? (
           <EmptyState title="Could not load branches" description={(overview.error as Error).message} />
-        ) : writable.length === 0 ? (
+        ) : writable.length === 0 && !q && !searching ? (
           <div className="rounded-2xl border border-dashed border-border-strong px-6 py-12 text-center">
             <p className="font-medium">{q ? `No branch matches “${q}”` : 'No branches to continue yet'}</p>
             <p className="mt-1 text-sm text-muted">Start a new feature to get a branch of your own.</p>
@@ -115,8 +114,20 @@ export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) 
             </Link>
           </div>
         ) : (
-          <>
-          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
+          {(searching || q) && (
+            <SearchRow
+              value={q}
+              onChange={(v) => {
+                setQ(v)
+                setPage(1)
+              }}
+              onClose={() => setSearching(false)}
+              placeholder="Search branches…"
+            />
+          )}
+          {writable.length === 0 && <p className="px-5 py-10 text-center text-sm text-muted">No branch matches “{q}”.</p>}
+          <ul className="divide-y divide-border">
             {pageRows.map((b) => {
               const c = b.lastCommit
               const who = c ? (c.authorLogin === login ? 'You' : (c.authorLogin ?? c.authorName)) : null
@@ -152,18 +163,7 @@ export function UploadPickerPage({ mode = 'add' }: { mode?: 'add' | 'update' }) 
               )
             })}
           </ul>
-          <Pagination
-            className="mt-4"
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={writable.length}
-            noun={writable.length === 1 ? 'branch' : 'branches'}
-            onPage={(p) => {
-              setPage(p)
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }}
-          />
-          </>
+          </div>
         )}
 
         {finished > 0 && (

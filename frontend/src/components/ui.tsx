@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, Info, Loader2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Info, Loader2, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // ---- Button ----------------------------------------------------------------
@@ -376,6 +376,168 @@ export function PageHeader({
         <span className="min-w-0">{info ? <Term tip={info}>{title}</Term> : title}</span>
       </h1>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  )
+}
+
+/** A square button with just an icon, for toolbars. */
+export function IconButton({
+  label,
+  active,
+  className,
+  children,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; active?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={active}
+      className={cn(
+        'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border transition-colors [&>svg]:h-4 [&>svg]:w-4',
+        active ? 'border-accent/50 bg-accent-soft text-accent' : 'border-border bg-surface text-muted hover:border-border-strong hover:text-fg',
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** The search box that appears at the top of a list when its search icon is clicked. */
+export function SearchRow({
+  value,
+  onChange,
+  onClose,
+  placeholder = 'Search…',
+}: {
+  value: string
+  onChange: (v: string) => void
+  onClose: () => void
+  placeholder?: string
+}) {
+  return (
+    <div className="flex animate-fade-in items-center gap-2.5 border-b border-border bg-surface-2/40 px-5 py-2.5">
+      <Search className="h-4 w-4 shrink-0 text-subtle" />
+      <input
+        autoFocus
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            onChange('')
+            onClose()
+          }
+        }}
+        placeholder={placeholder}
+        className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle"
+      />
+      <button
+        onClick={() => {
+          onChange('')
+          onClose()
+        }}
+        className="rounded-md p-1 text-subtle hover:bg-surface-2 hover:text-fg"
+        aria-label="Close search"
+        title="Close search"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  )
+}
+
+/** A small panel that opens under its button, like the account menu. Closes on outside click or Escape. */
+export function Popover({
+  button,
+  children,
+  className,
+}: {
+  button: (p: { open: boolean; toggle: () => void }) => ReactNode
+  children: ReactNode
+  className?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  return (
+    <div ref={ref} className="relative">
+      {button({ open, toggle: () => setOpen((o) => !o) })}
+      {open && (
+        <div
+          role="dialog"
+          className={cn(
+            'absolute right-0 top-full z-40 mt-2 w-64 animate-scale-in rounded-2xl border border-border bg-surface p-2 shadow-pop',
+            className,
+          )}
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** One choice inside a Popover. */
+export function PopoverOption({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      role="menuitemradio"
+      aria-checked={selected}
+      onClick={onClick}
+      className={cn(
+        'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
+        selected ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:bg-surface-2 hover:text-fg',
+      )}
+    >
+      <span className={cn('h-2 w-2 shrink-0 rounded-full', selected ? 'bg-accent' : 'bg-transparent')} />
+      {children}
+    </button>
+  )
+}
+
+/** "11–20 of 34" with previous / next: the small pager for toolbars. */
+export function PagerCompact({
+  page,
+  pageSize,
+  total,
+  onPage,
+}: {
+  page: number
+  pageSize: number
+  total: number
+  onPage: (page: number) => void
+}) {
+  if (total === 0) return null
+  const pages = Math.max(1, Math.ceil(total / pageSize))
+  const from = (page - 1) * pageSize + 1
+  const to = Math.min(total, page * pageSize)
+  return (
+    <div className="flex items-center gap-1" aria-label="Pages">
+      <span className="mr-1 whitespace-nowrap text-[13px] text-muted">
+        <span className="font-medium text-fg">
+          {from}–{to}
+        </span>{' '}
+        of {total}
+      </span>
+      <IconButton label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)} className="disabled:pointer-events-none disabled:opacity-40">
+        <ChevronLeft />
+      </IconButton>
+      <IconButton label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)} className="disabled:pointer-events-none disabled:opacity-40">
+        <ChevronRight />
+      </IconButton>
     </div>
   )
 }

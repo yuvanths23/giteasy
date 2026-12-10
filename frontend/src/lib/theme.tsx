@@ -1,19 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export type ThemePref = 'light' | 'dark' | 'system'
-/** The overall look: soft "clay" surfaces, or the original flat design */
-export type LookPref = 'clay' | 'classic'
 const KEY = 'gewm.theme'
-const LOOK_KEY = 'gewm.look'
 
-function readLook(): LookPref {
-  try {
-    if (localStorage.getItem(LOOK_KEY) === 'classic') return 'classic'
-  } catch {
-    /* storage unavailable */
-  }
-  return 'clay'
-}
+/** The visual style, separate from light/dark. "classic" is the default design. */
+export const LOOKS = ['classic', 'flat', 'tonal', 'glass', 'bold'] as const
+export type Look = (typeof LOOKS)[number]
+const LOOK_KEY = 'gewm.look'
 
 function read(): ThemePref {
   try {
@@ -25,39 +18,36 @@ function read(): ThemePref {
   return 'system'
 }
 
+function readLook(): Look {
+  try {
+    const v = localStorage.getItem(LOOK_KEY)
+    if ((LOOKS as readonly string[]).includes(v ?? '')) return v as Look
+  } catch {
+    /* storage unavailable */
+  }
+  return 'classic'
+}
+
 const media = () => window.matchMedia('(prefers-color-scheme: dark)')
 
 const ThemeCtx = createContext<{
   pref: ThemePref
   dark: boolean
   setPref: (p: ThemePref) => void
-  look: LookPref
-  setLook: (l: LookPref) => void
+  look: Look
+  setLook: (l: Look) => void
 }>({
   pref: 'system',
   dark: false,
   setPref: () => undefined,
-  look: 'clay',
+  look: 'classic',
   setLook: () => undefined,
 })
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(read)
+  const [look, setLookState] = useState<Look>(readLook)
   const [systemDark, setSystemDark] = useState(() => media().matches)
-  const [look, setLookState] = useState<LookPref>(readLook)
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('clay', look === 'clay')
-  }, [look])
-
-  const setLook = useCallback((l: LookPref) => {
-    setLookState(l)
-    try {
-      localStorage.setItem(LOOK_KEY, l)
-    } catch {
-      /* ignore */
-    }
-  }, [])
 
   useEffect(() => {
     const m = media()
@@ -71,10 +61,24 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle('dark', dark)
   }, [dark])
 
+  useEffect(() => {
+    if (look === 'classic') delete document.documentElement.dataset.look
+    else document.documentElement.dataset.look = look
+  }, [look])
+
   const setPref = useCallback((p: ThemePref) => {
     setPrefState(p)
     try {
       localStorage.setItem(KEY, p)
+    } catch {
+      /* ignore */
+    }
+  }, [])
+
+  const setLook = useCallback((l: Look) => {
+    setLookState(l)
+    try {
+      localStorage.setItem(LOOK_KEY, l)
     } catch {
       /* ignore */
     }

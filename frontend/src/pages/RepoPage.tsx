@@ -3,11 +3,9 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, FilePen, GitBranch, Plus, UploadCloud } from 'lucide-react'
 import type { FeatureSummary } from '@shared/types'
 import { Avatar, Callout, Segmented, Skeleton, Term } from '@/components/ui'
-import { folderStyle } from '@/lib/folderStyle'
 import { GLOSSARY } from '@/lib/glossary'
-import { useBranchOverview, useBranches, useConfig, useFeatures, useMe, useRepoTree } from '@/lib/queries'
+import { useBranchOverview, useBranches, useConfig, useFeatures, useMe } from '@/lib/queries'
 import { BOARD_COLUMNS as COLUMNS, byLatest, featureStatus, firstLine } from '@/lib/status'
-import { useStructure } from '@/lib/useStructure'
 import { cn, timeAgo } from '@/lib/utils'
 import { featureHref, humanizeBranch } from '@/lib/links'
 
@@ -59,11 +57,6 @@ export function RepoPage() {
   const [who, setWho] = useState<'mine' | 'all'>('mine')
 
   const meta = branches.data?.repo
-  const names = new Set(branches.data?.branches.map((b) => b.name))
-  const preferred = config.data?.defaultBaseBranch ?? 'release'
-  const baseRef = branches.data ? (names.has(preferred) ? preferred : meta?.defaultBranch) : undefined
-  const baseTree = useRepoTree(owner, repo, baseRef)
-  const { structure, source } = useStructure(owner, repo, baseTree.data)
   const prefix = config.data?.branchPrefix ?? 'feature-'
   const login = me.data?.user.login
 
@@ -89,24 +82,6 @@ export function RepoPage() {
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold tracking-tight">{repo}</h1>
           {meta?.description && <p className="mt-1 text-[15px] text-muted">{meta.description}</p>}
-          <div className="mt-3 flex min-h-[24px] flex-wrap items-center gap-1.5 text-xs text-muted">
-            {baseTree.isLoading || !baseRef ? (
-              <Skeleton className="h-6 w-64" />
-            ) : structure ? (
-              <>
-                <Term tip={GLOSSARY.structure}>Every project has</Term>
-                {structure.folders.map((f, i) => {
-                  const st = folderStyle(f, i)
-                  return (
-                    <span key={f.id} className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium', st.tile)}>
-                      <st.icon className="h-3 w-3" /> {f.label}
-                    </span>
-                  )
-                })}
-                {source === 'local' && <span className="text-subtle">(this browser)</span>}
-              </>
-            ) : null}
-          </div>
         </div>
       </div>
 
@@ -169,7 +144,7 @@ export function RepoPage() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {columns.map((c) => (
-            <div key={c.stage} className="flex min-h-[180px] flex-col rounded-2xl bg-surface-2/60 p-3">
+            <div key={c.stage} className="flex min-h-[180px] flex-col rounded-2xl border border-border bg-surface-2/60 p-3">
               <div className="mb-3 flex items-center gap-2 px-1">
                 <span className={cn('h-2.5 w-2.5 rounded-full', c.bar)} />
                 <p className="text-sm font-semibold">{c.title}</p>

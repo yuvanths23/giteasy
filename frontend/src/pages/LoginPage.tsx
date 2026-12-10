@@ -71,7 +71,7 @@ export function LoginPage() {
         <Logo className="relative" size="lg" />
         <div className="relative my-auto max-w-lg py-6">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">
-            Ship your extension,
+            Ship your Development,
             <br />
             <span className="bg-gradient-to-r from-accent to-[#0d9488] bg-clip-text text-transparent">not Git commands.</span>
           </h1>

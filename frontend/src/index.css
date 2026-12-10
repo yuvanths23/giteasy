@@ -33,27 +33,6 @@
     color-scheme: light;
   }
 
-  /* ---- Clay look: soft, puffy surfaces with rounded corners and gentle inner light ---- */
-  .clay {
-    --bg: 232 237 245;
-    --surface: 245 248 252;
-    --surface-2: 226 232 242;
-    --border: 228 234 243;
-    --border-strong: 204 213 227;
-    --radius-lg: 0.75rem;
-    --radius-xl: 1rem;
-    --radius-2xl: 1.6rem;
-    --clay-dark: 104 120 156;
-    --clay-light: 255 255 255;
-    --shadow-sm: 4px 5px 10px rgb(var(--clay-dark) / 0.2), -3px -3px 8px rgb(var(--clay-light) / 0.85),
-      inset 1px 1px 2px rgb(var(--clay-light) / 0.9), inset -2px -2px 4px rgb(var(--clay-dark) / 0.1);
-    --shadow-card: 10px 12px 28px rgb(var(--clay-dark) / 0.2), -8px -8px 22px rgb(var(--clay-light) / 0.9),
-      inset 3px 3px 6px rgb(var(--clay-light) / 0.9), inset -4px -4px 10px rgb(var(--clay-dark) / 0.1);
-    --shadow-pop: 16px 20px 40px rgb(var(--clay-dark) / 0.28), -8px -8px 22px rgb(var(--clay-light) / 0.85),
-      inset 3px 3px 6px rgb(var(--clay-light) / 0.9), inset -4px -4px 10px rgb(var(--clay-dark) / 0.12);
-    --shadow-press: inset 3px 3px 7px rgb(var(--clay-dark) / 0.18), inset -3px -3px 7px rgb(var(--clay-light) / 0.85);
-  }
-
   .dark {
     --bg: 7 20 33;
     --surface: 11 29 46;
@@ -75,23 +54,6 @@
     --warn: 240 170 70;
     --warn-soft: 54 40 16;
     color-scheme: dark;
-  }
-
-  .clay.dark {
-    --bg: 20 29 45;
-    --surface: 29 40 60;
-    --surface-2: 24 34 52;
-    --border: 36 49 72;
-    --border-strong: 52 67 95;
-    --clay-dark: 0 0 0;
-    --clay-light: 255 255 255;
-    --shadow-sm: 4px 5px 10px rgb(0 0 0 / 0.35), -2px -2px 6px rgb(255 255 255 / 0.03),
-      inset 1px 1px 2px rgb(255 255 255 / 0.07), inset -2px -2px 4px rgb(0 0 0 / 0.3);
-    --shadow-card: 10px 12px 26px rgb(0 0 0 / 0.42), -6px -6px 18px rgb(255 255 255 / 0.03),
-      inset 2px 2px 4px rgb(255 255 255 / 0.06), inset -4px -5px 10px rgb(0 0 0 / 0.32);
-    --shadow-pop: 16px 20px 40px rgb(0 0 0 / 0.5), -6px -6px 18px rgb(255 255 255 / 0.03),
-      inset 2px 2px 4px rgb(255 255 255 / 0.07), inset -4px -5px 10px rgb(0 0 0 / 0.35);
-    --shadow-press: inset 3px 3px 7px rgb(0 0 0 / 0.4), inset -2px -2px 6px rgb(255 255 255 / 0.04);
   }
 
   html,
@@ -141,34 +103,225 @@
   .mono {
     @apply font-mono text-[0.8125rem];
   }
+}
 
-  /* Clay: buttons look moulded, fields and switches look pressed in */
-  .clay .btn-primary,
-  .clay .btn-success,
-  .clay .btn-danger {
-    box-shadow: inset 2px 2px 4px rgb(255 255 255 / 0.35), inset -3px -3px 6px rgb(0 0 0 / 0.18),
-      5px 7px 16px rgb(var(--accent) / 0.3);
-  }
-  .clay .btn-danger {
-    box-shadow: inset 2px 2px 4px rgb(255 255 255 / 0.3), inset -3px -3px 6px rgb(0 0 0 / 0.2), 5px 7px 16px rgb(var(--deleted) / 0.3);
-  }
-  .clay .btn-secondary {
-    border-color: transparent;
-    box-shadow: var(--shadow-sm);
-  }
-  .clay .btn:active:not(:disabled) {
-    box-shadow: var(--shadow-press);
-  }
-  .clay .input,
-  .clay .pressed {
-    border-color: transparent;
-    background-color: rgb(var(--surface-2));
-    box-shadow: var(--shadow-press);
-  }
-  .clay .input:focus {
-    border-color: rgb(var(--accent) / 0.6);
-  }
-  .clay .card {
-    border-color: transparent;
-  }
+/* ---------------------------------------------------------------------------
+   Looks: optional visual styles, picked in the profile menu (html[data-look]).
+   Classic (no attribute) is the default design above. Each look only changes
+   CSS variables plus a few overrides, so it can be removed in one place.
+   --------------------------------------------------------------------------- */
+
+/* ---- Flat: crisp and minimal, like Linear / Vercel. Neutral greys, hairlines, no shadows. */
+html[data-look='flat'] {
+  --bg: 250 250 250;
+  --surface: 255 255 255;
+  --surface-2: 244 244 245;
+  --border: 229 229 232;
+  --border-strong: 212 212 217;
+  --fg: 17 17 20;
+  --muted: 88 88 98;
+  --subtle: 140 140 150;
+  --accent-soft: 238 238 241;
+  --shadow-sm: none;
+  --shadow-card: none;
+  --shadow-pop: 0 8px 24px -8px rgb(0 0 0 / 0.16), 0 0 0 1px rgb(0 0 0 / 0.04);
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+}
+html.dark[data-look='flat'] {
+  --bg: 9 9 11;
+  --surface: 16 16 19;
+  --surface-2: 25 25 29;
+  --border: 36 36 41;
+  --border-strong: 54 54 60;
+  --fg: 236 236 239;
+  --muted: 160 160 170;
+  --subtle: 110 110 120;
+  --accent-soft: 34 34 39;
+  --shadow-pop: 0 8px 24px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+html[data-look='flat'] body {
+  background-image: none;
+}
+html[data-look='flat'] [class*='hover:-translate-y']:hover {
+  transform: none;
+}
+html[data-look='flat'] .btn {
+  border-radius: 0.375rem;
+}
+
+/* ---- Tonal: soft tinted surfaces instead of borders, pill buttons (Material 3-like). */
+html[data-look='tonal'] {
+  --bg: 244 249 246;
+  --surface: 253 255 254;
+  --surface-2: 229 241 234;
+  --border: 221 234 226;
+  --border-strong: 196 216 204;
+  --accent-soft: 209 240 226;
+  --shadow-sm: none;
+  --shadow-card: 0 1px 2px rgb(10 60 40 / 0.05);
+  --shadow-pop: 0 12px 32px -12px rgb(10 60 40 / 0.25);
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+}
+html.dark[data-look='tonal'] {
+  --bg: 12 20 17;
+  --surface: 20 31 27;
+  --surface-2: 29 45 39;
+  --border: 33 50 44;
+  --border-strong: 52 74 66;
+  --accent-soft: 20 60 47;
+  --shadow-card: none;
+  --shadow-pop: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+}
+html[data-look='tonal'] body {
+  background-image: none;
+}
+html[data-look='tonal'] .card,
+html[data-look='tonal'] :is(a, div, section, ul, li).bg-surface.border-border {
+  border-color: transparent;
+}
+html[data-look='tonal'] .btn {
+  border-radius: 9999px;
+}
+html[data-look='tonal'] .btn-secondary {
+  border-color: transparent;
+  background-color: rgb(var(--accent-soft));
+  color: rgb(var(--accent));
+}
+html[data-look='tonal'] .btn-secondary:hover {
+  background-color: rgb(var(--accent-soft) / 0.7);
+}
+html[data-look='tonal'] .app-header,
+html[data-look='tonal'] .app-rail {
+  border-color: transparent;
+  background-color: rgb(var(--bg));
+}
+
+/* ---- Glass: frosted, see-through panels over a colourful backdrop. */
+html[data-look='glass'] {
+  --bg: 232 240 246;
+  --surface-2: 240 245 249;
+  --shadow-card: 0 4px 24px -8px rgb(15 40 70 / 0.18);
+  --shadow-pop: 0 20px 50px -12px rgb(15 40 70 / 0.35);
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+}
+html.dark[data-look='glass'] {
+  --bg: 6 14 26;
+  --surface-2: 24 40 60;
+  --shadow-card: 0 4px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 20px 50px -12px rgb(0 0 0 / 0.7);
+}
+html[data-look='glass'] body {
+  background-image: radial-gradient(900px 600px at 90% 0%, rgb(52 211 153 / 0.35), transparent 60%),
+    radial-gradient(800px 600px at 0% 100%, rgb(99 102 241 / 0.28), transparent 60%),
+    radial-gradient(700px 500px at 50% 50%, rgb(56 189 248 / 0.18), transparent 70%);
+}
+html.dark[data-look='glass'] body {
+  background-image: radial-gradient(900px 600px at 90% 0%, rgb(16 185 129 / 0.25), transparent 60%),
+    radial-gradient(800px 600px at 0% 100%, rgb(99 102 241 / 0.25), transparent 60%),
+    radial-gradient(700px 500px at 50% 50%, rgb(14 116 144 / 0.18), transparent 70%);
+}
+html[data-look='glass'] .bg-surface,
+html[data-look='glass'] [class*='bg-surface/'],
+html[data-look='glass'] .card,
+html[data-look='glass'] .app-header,
+html[data-look='glass'] .app-rail {
+  background-color: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+html.dark[data-look='glass'] .bg-surface,
+html.dark[data-look='glass'] [class*='bg-surface/'],
+html.dark[data-look='glass'] .card,
+html.dark[data-look='glass'] .app-header,
+html.dark[data-look='glass'] .app-rail {
+  background-color: rgb(15 30 48 / 0.55);
+}
+/* Menus and pop-ups stay readable: nearly solid glass */
+html[data-look='glass'] .shadow-pop[role='menu'],
+html[data-look='glass'] [role='dialog'],
+html[data-look='glass'] [role='tooltip'] {
+  background-color: rgb(255 255 255);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.dark[data-look='glass'] .shadow-pop[role='menu'],
+html.dark[data-look='glass'] [role='dialog'],
+html.dark[data-look='glass'] [role='tooltip'] {
+  background-color: rgb(12 26 42);
+}
+html[data-look='glass'] .border-border,
+html[data-look='glass'] .card {
+  border-color: rgb(255 255 255 / 0.7);
+}
+html.dark[data-look='glass'] .border-border,
+html.dark[data-look='glass'] .card {
+  border-color: rgb(255 255 255 / 0.09);
+}
+
+/* ---- Bold: neo-brutalism. Thick ink borders, hard offset shadows, warm paper background. */
+html[data-look='bold'] {
+  --bg: 255 249 236;
+  --surface: 255 255 255;
+  --surface-2: 255 241 214;
+  --border: 20 20 20;
+  --border-strong: 0 0 0;
+  --fg: 12 12 12;
+  --muted: 60 60 60;
+  --subtle: 100 100 100;
+  --accent: 5 150 105;
+  --accent-soft: 190 242 214;
+  --ink: 12 12 12;
+  --shadow-sm: 2px 2px 0 0 rgb(var(--ink));
+  --shadow-card: 4px 4px 0 0 rgb(var(--ink));
+  --shadow-pop: 6px 6px 0 0 rgb(var(--ink));
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+}
+html.dark[data-look='bold'] {
+  --bg: 22 22 20;
+  --surface: 34 34 31;
+  --surface-2: 48 46 40;
+  --border: 236 232 220;
+  --border-strong: 255 255 255;
+  --fg: 245 242 232;
+  --muted: 200 196 186;
+  --subtle: 150 146 136;
+  --accent: 52 211 153;
+  --accent-fg: 10 10 10;
+  --accent-soft: 24 74 56;
+  --ink: 236 232 220;
+}
+html[data-look='bold'] body {
+  background-image: none;
+}
+html[data-look='bold'] .card {
+  border-width: 2px;
+}
+html[data-look='bold'] .btn-primary,
+html[data-look='bold'] .btn-secondary,
+html[data-look='bold'] .btn-danger,
+html[data-look='bold'] .btn-success {
+  border: 2px solid rgb(var(--ink));
+  box-shadow: 3px 3px 0 0 rgb(var(--ink));
+  font-weight: 700;
+}
+html[data-look='bold'] .btn-primary:active,
+html[data-look='bold'] .btn-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 rgb(var(--ink));
+}
+html[data-look='bold'] h1,
+html[data-look='bold'] h2 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+html[data-look='bold'] .divide-border > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(var(--ink) / 0.25);
 }
